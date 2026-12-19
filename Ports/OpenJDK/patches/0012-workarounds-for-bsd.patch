@@ -1,0 +1,39 @@
+From b7dd50bfc869e84e9e3958a0c3601555e2c2b8e8 Mon Sep 17 00:00:00 2001
+From: Undefine <undefine@undefine.pl>
+Date: Sat, 19 Dec 2026 22:35:09 +0100
+Subject: [PATCH 12/14] workarounds for bsd
+
+---
+ src/hotspot/os/bsd/os_bsd.cpp | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/src/hotspot/os/bsd/os_bsd.cpp b/src/hotspot/os/bsd/os_bsd.cpp
+index 512d93e0088..f2e0378185e 100644
+--- a/src/hotspot/os/bsd/os_bsd.cpp
++++ b/src/hotspot/os/bsd/os_bsd.cpp
+@@ -1687,10 +1687,6 @@ bool os::pd_commit_memory(char* addr, size_t size, bool exec) {
+     }
+   }
+ #else
+-  #if defined(SERENITY)
+-  // FIXME: Mount location of java install with MS_WXALLOWED and MS_AXALLOWED
+-  prot &= ~PROT_EXEC;
+-  #endif
+   uintptr_t res = (uintptr_t) ::mmap(addr, size, prot,
+                                      MAP_PRIVATE|MAP_FIXED|MAP_ANONYMOUS, -1, 0);
+   if (res != (uintptr_t) MAP_FAILED) {
+@@ -2173,7 +2169,11 @@ jint os::init_2(void) {
+       if (status != 0) {
+         // If that fails then try lowering the limit to either OPEN_MAX
+         // (which is safe) or the original limit, whichever was greater.
++#ifdef __serenity__
++        nbr_files.rlim_cur = MAX((rlim_t)sysconf(_SC_OPEN_MAX), rlim_original);
++#else
+         nbr_files.rlim_cur = MAX(OPEN_MAX, rlim_original);
++#endif
+         status = setrlimit(RLIMIT_NOFILE, &nbr_files);
+       }
+       if (status != 0) {
+-- 
+2.53.0
+

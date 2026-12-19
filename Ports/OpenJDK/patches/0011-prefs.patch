@@ -1,0 +1,24 @@
+From 5afe22dc1df6e2261d82823c5c0ee3a7fd3eb8a4 Mon Sep 17 00:00:00 2001
+From: Undefine <undefine@undefine.pl>
+Date: Sat, 19 Dec 2026 22:30:47 +0100
+Subject: [PATCH 11/14] prefs
+
+---
+ make/modules/java.prefs/Lib.gmk | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/make/modules/java.prefs/Lib.gmk b/make/modules/java.prefs/Lib.gmk
+index 74144cff24e..327dd58393d 100644
+--- a/make/modules/java.prefs/Lib.gmk
++++ b/make/modules/java.prefs/Lib.gmk
+@@ -41,6 +41,7 @@ $(eval $(call SetupJdkLibrary, BUILD_LIBPREFS, \
+         $(call SET_SHARED_LIBRARY_ORIGIN), \
+     LIBS_unix := -ljvm, \
+     LIBS_linux := -ljava, \
++    LIBS_serenity := -ljava, \
+     LIBS_aix := -ljava, \
+     LIBS_macosx := -framework CoreFoundation -framework Foundation, \
+     LIBS_windows := advapi32.lib jvm.lib $(WIN_JAVA_LIB), \
+-- 
+2.53.0
+

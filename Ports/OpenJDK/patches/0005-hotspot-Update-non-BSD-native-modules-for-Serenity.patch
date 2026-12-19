@@ -1,7 +1,7 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From d087f582ebcc8d3cb08cdbd286a1c5488a522be1 Mon Sep 17 00:00:00 2001
 From: Timur Sultanov <sultanovts@yandex.ru>
 Date: Sun, 12 Jun 2022 13:55:07 -0600
-Subject: [PATCH] hotspot: Update non-BSD native modules for Serenity
+Subject: [PATCH 05/14] hotspot: Update non-BSD native modules for Serenity
 
 Co-Authored-By: Andrew Kaster <akaster@serenityos.org>
 ---
@@ -16,10 +16,10 @@ Co-Authored-By: Andrew Kaster <akaster@serenityos.org>
  8 files changed, 44 insertions(+), 8 deletions(-)
 
 diff --git a/src/hotspot/os/posix/os_posix.cpp b/src/hotspot/os/posix/os_posix.cpp
-index a5c023a5c36aee3919c9e2a9a520d718bdac1dee..ec7e1b8646b5f7d8a269f4059982ff37b57ec68b 100644
+index 65fccfe2d67..cab61d52dc4 100644
 --- a/src/hotspot/os/posix/os_posix.cpp
 +++ b/src/hotspot/os/posix/os_posix.cpp
-@@ -66,7 +66,9 @@
+@@ -67,7 +67,9 @@
  #include <sys/wait.h>
  #include <time.h>
  #include <unistd.h>
@@ -29,7 +29,7 @@ index a5c023a5c36aee3919c9e2a9a520d718bdac1dee..ec7e1b8646b5f7d8a269f4059982ff37
  
  #ifdef __APPLE__
    #include <crt_externs.h>
-@@ -438,6 +440,7 @@ void os::Posix::print_load_average(outputStream* st) {
+@@ -454,6 +456,7 @@ void os::Posix::print_load_average(outputStream* st) {
  // unfortunately it does not work on macOS and Linux because the utx chain has no entry
  // for reboot at least on my test machines
  void os::Posix::print_uptime_info(outputStream* st) {
@@ -37,7 +37,7 @@ index a5c023a5c36aee3919c9e2a9a520d718bdac1dee..ec7e1b8646b5f7d8a269f4059982ff37
    int bootsec = -1;
    int currsec = time(NULL);
    struct utmpx* ent;
-@@ -452,6 +455,9 @@ void os::Posix::print_uptime_info(outputStream* st) {
+@@ -468,6 +471,9 @@ void os::Posix::print_uptime_info(outputStream* st) {
    if (bootsec != -1) {
      os::print_dhm(st, "OS uptime:", (long) (currsec-bootsec));
    }
@@ -47,7 +47,7 @@ index a5c023a5c36aee3919c9e2a9a520d718bdac1dee..ec7e1b8646b5f7d8a269f4059982ff37
  }
  
  static void print_rlimit(outputStream* st, const char* msg,
-@@ -490,7 +496,9 @@ void os::Posix::print_rlimit_info(outputStream* st) {
+@@ -506,7 +512,9 @@ void os::Posix::print_rlimit_info(outputStream* st) {
  
    print_rlimit(st, ", THREADS", RLIMIT_THREADS);
  #else
@@ -57,36 +57,36 @@ index a5c023a5c36aee3919c9e2a9a520d718bdac1dee..ec7e1b8646b5f7d8a269f4059982ff37
  #endif
  
    print_rlimit(st, ", NOFILE", RLIMIT_NOFILE);
-@@ -692,7 +700,11 @@ void os::dll_unload(void *lib) {
+@@ -747,7 +755,11 @@ void os::dll_unload(void *lib) {
  }
  
  jlong os::lseek(int fd, jlong offset, int whence) {
 +#ifdef SERENITY
 +  return (jlong) ::lseek(fd, offset, whence);
 +#else
-   return (jlong) BSD_ONLY(::lseek) NOT_BSD(::lseek64)(fd, offset, whence);
+   return (jlong) AIX_ONLY(::lseek64) NOT_AIX(::lseek)(fd, offset, whence);
 +#endif
  }
  
  int os::fsync(int fd) {
-@@ -700,7 +712,11 @@ int os::fsync(int fd) {
+@@ -755,7 +767,11 @@ int os::fsync(int fd) {
  }
  
  int os::ftruncate(int fd, jlong length) {
--   return BSD_ONLY(::ftruncate) NOT_BSD(::ftruncate64)(fd, length);
+-   return AIX_ONLY(::ftruncate64) NOT_AIX(::ftruncate)(fd, length);
 +#ifdef SERENITY
 +  return ::ftruncate(fd, length);
 +#else
-+  return BSD_ONLY(::ftruncate) NOT_BSD(::ftruncate64)(fd, length);
++  return AIX_ONLY(::ftruncate64) NOT_AIX(::ftruncate)(fd, length);
 +#endif
  }
  
  const char* os::get_current_directory(char *buf, size_t buflen) {
 diff --git a/src/hotspot/os/posix/signals_posix.cpp b/src/hotspot/os/posix/signals_posix.cpp
-index 9a27ddc9ae7aaa6501d2e0419f801ce91ac4db18..200d26cf98ce308a30b0cbd5a987c64b292ddc5a 100644
+index e5d44702dae..36fea058740 100644
 --- a/src/hotspot/os/posix/signals_posix.cpp
 +++ b/src/hotspot/os/posix/signals_posix.cpp
-@@ -552,6 +552,8 @@ public:
+@@ -553,6 +553,8 @@ public:
  #define JVM_HANDLE_XXX_SIGNAL JVM_handle_aix_signal
  #elif defined(LINUX)
  #define JVM_HANDLE_XXX_SIGNAL JVM_handle_linux_signal
@@ -95,18 +95,21 @@ index 9a27ddc9ae7aaa6501d2e0419f801ce91ac4db18..200d26cf98ce308a30b0cbd5a987c64b
  #else
  #error who are you?
  #endif
-@@ -933,8 +935,10 @@ static bool get_signal_code_description(const siginfo_t* si, enum_sigcode_desc_t
+@@ -919,11 +921,13 @@ static bool get_signal_code_description(const siginfo_t* si, enum_sigcode_desc_t
      { SIGFPE,  FPE_FLTRES,   "FPE_FLTRES",   "Floating-point inexact result." },
      { SIGFPE,  FPE_FLTINV,   "FPE_FLTINV",   "Invalid floating-point operation." },
      { SIGFPE,  FPE_FLTSUB,   "FPE_FLTSUB",   "Subscript out of range." },
 +#ifndef SERENITY
      { SIGSEGV, SEGV_MAPERR,  "SEGV_MAPERR",  "Address not mapped to object." },
      { SIGSEGV, SEGV_ACCERR,  "SEGV_ACCERR",  "Invalid permissions for mapped object." },
+ #if defined(LINUX)
+     { SIGSEGV, SEGV_BNDERR,  "SEGV_BNDERR",  "Failed address bound checks." },
+ #endif
 +#endif
  #if defined(AIX)
      // no explanation found what keyerr would be
      { SIGSEGV, SEGV_KEYERR,  "SEGV_KEYERR",  "key error" },
-@@ -942,11 +946,13 @@ static bool get_signal_code_description(const siginfo_t* si, enum_sigcode_desc_t
+@@ -931,11 +935,13 @@ static bool get_signal_code_description(const siginfo_t* si, enum_sigcode_desc_t
  #if defined(IA64) && !defined(AIX)
      { SIGSEGV, SEGV_PSTKOVF, "SEGV_PSTKOVF", "Paragraph stack overflow" },
  #endif
@@ -120,7 +123,7 @@ index 9a27ddc9ae7aaa6501d2e0419f801ce91ac4db18..200d26cf98ce308a30b0cbd5a987c64b
      { SIGCHLD, CLD_EXITED,   "CLD_EXITED",   "Child has exited." },
      { SIGCHLD, CLD_KILLED,   "CLD_KILLED",   "Child has terminated abnormally and did not create a core file." },
      { SIGCHLD, CLD_DUMPED,   "CLD_DUMPED",   "Child has terminated abnormally and created a core file." },
-@@ -967,11 +973,17 @@ static bool get_signal_code_description(const siginfo_t* si, enum_sigcode_desc_t
+@@ -956,11 +962,17 @@ static bool get_signal_code_description(const siginfo_t* si, enum_sigcode_desc_t
    const struct {
      int code; const char* s_code; const char* s_desc;
    } t2 [] = {
@@ -139,10 +142,10 @@ index 9a27ddc9ae7aaa6501d2e0419f801ce91ac4db18..200d26cf98ce308a30b0cbd5a987c64b
  #ifdef SI_TKILL
      { SI_TKILL,     "SI_TKILL",    "Signal sent by tkill (pthread_kill)" },
 diff --git a/src/hotspot/share/runtime/os.cpp b/src/hotspot/share/runtime/os.cpp
-index 621efe55f6f8a64c35ad18fc27da785c2b91bedc..1dcf22357bb786568eb971cc474ceecf8c31c82c 100644
+index ae3c39f3b1e..e81d6493b40 100644
 --- a/src/hotspot/share/runtime/os.cpp
 +++ b/src/hotspot/share/runtime/os.cpp
-@@ -156,7 +156,7 @@ char* os::iso8601_time(jlong milliseconds_since_19700101, char* buffer, size_t b
+@@ -158,7 +158,7 @@ char* os::iso8601_time(jlong milliseconds_since_19700101, char* buffer, size_t b
    // No offset when dealing with UTC
    time_t UTC_to_local = 0;
    if (!utc) {
@@ -151,7 +154,7 @@ index 621efe55f6f8a64c35ad18fc27da785c2b91bedc..1dcf22357bb786568eb971cc474ceecf
      UTC_to_local = -(time_struct.tm_gmtoff);
  #elif defined(_WINDOWS)
      long zone;
-@@ -1530,6 +1530,7 @@ size_t os::page_size_for_region_unaligned(size_t region_size, size_t min_pages)
+@@ -1484,6 +1484,7 @@ size_t os::page_size_for_region_unaligned(size_t region_size, size_t min_pages)
  }
  
  static const char* errno_to_string (int e, bool short_text) {
@@ -159,7 +162,7 @@ index 621efe55f6f8a64c35ad18fc27da785c2b91bedc..1dcf22357bb786568eb971cc474ceecf
    #define ALL_SHARED_ENUMS(X) \
      X(E2BIG, "Argument list too long") \
      X(EACCES, "Permission denied") \
-@@ -1607,6 +1608,9 @@ static const char* errno_to_string (int e, bool short_text) {
+@@ -1561,6 +1562,9 @@ static const char* errno_to_string (int e, bool short_text) {
      X(ETXTBSY, "Text file busy") \
      X(EWOULDBLOCK, "Operation would block") \
      X(EXDEV, "Cross-device link")
@@ -170,10 +173,10 @@ index 621efe55f6f8a64c35ad18fc27da785c2b91bedc..1dcf22357bb786568eb971cc474ceecf
    #define DEFINE_ENTRY(e, text) { e, #e, text },
  
 diff --git a/src/hotspot/share/runtime/os.hpp b/src/hotspot/share/runtime/os.hpp
-index 7eaaa9db984f423c184599050b94238bc0cd1b6f..50591f7070e150e0586bbb05eef00a52b29df47b 100644
+index 2e30a0b2bd3..715e7deaaca 100644
 --- a/src/hotspot/share/runtime/os.hpp
 +++ b/src/hotspot/share/runtime/os.hpp
-@@ -468,7 +468,7 @@ class os: AllStatic {
+@@ -478,7 +478,7 @@ class os: AllStatic {
    // need special-case handling of the primordial thread if it attaches
    // to the VM.
    static bool is_primordial_thread(void)
@@ -183,7 +186,7 @@ index 7eaaa9db984f423c184599050b94238bc0cd1b6f..50591f7070e150e0586bbb05eef00a52
      { return false; }
  #else
 diff --git a/src/hotspot/share/runtime/semaphore.hpp b/src/hotspot/share/runtime/semaphore.hpp
-index 0e19c101da035baf13a4dd60d81bc024e4d6ac2d..afc007e7a328e05a297a278668386a4944ee1c48 100644
+index 0e19c101da0..afc007e7a32 100644
 --- a/src/hotspot/share/runtime/semaphore.hpp
 +++ b/src/hotspot/share/runtime/semaphore.hpp
 @@ -28,7 +28,7 @@
@@ -196,10 +199,10 @@ index 0e19c101da035baf13a4dd60d81bc024e4d6ac2d..afc007e7a328e05a297a278668386a49
  #elif defined(BSD)
  # include "semaphore_bsd.hpp"
 diff --git a/src/hotspot/share/utilities/globalDefinitions.hpp b/src/hotspot/share/utilities/globalDefinitions.hpp
-index 082a3272c6faf5899002fc30d14988bde3869af4..65157b52ed0fc68f289fb529ad7e10fd4699a6b0 100644
+index 103ba28d2b7..fbf7c5f6a67 100644
 --- a/src/hotspot/share/utilities/globalDefinitions.hpp
 +++ b/src/hotspot/share/utilities/globalDefinitions.hpp
-@@ -1209,5 +1209,9 @@ template<typename K> bool primitive_equals(const K& k0, const K& k1) {
+@@ -1220,6 +1220,10 @@ template<typename K> bool primitive_equals(const K& k0, const K& k1) {
    return k0 == k1;
  }
  
@@ -208,9 +211,10 @@ index 082a3272c6faf5899002fc30d14988bde3869af4..65157b52ed0fc68f289fb529ad7e10fd
 +#define alloca(p)              __builtin_alloca(p)
 +#endif
  
- #endif // SHARE_UTILITIES_GLOBALDEFINITIONS_HPP
+ // Converts any type T to a reference type.
+ template<typename T>
 diff --git a/src/hotspot/share/utilities/globalDefinitions_gcc.hpp b/src/hotspot/share/utilities/globalDefinitions_gcc.hpp
-index 30cca9ee7aef6abd56a4156d4dfb7e1f191bc542..7cac45142b53c8e407e62108a4c84444fa6c1cd7 100644
+index af1270af3a9..462af1bf3e8 100644
 --- a/src/hotspot/share/utilities/globalDefinitions_gcc.hpp
 +++ b/src/hotspot/share/utilities/globalDefinitions_gcc.hpp
 @@ -48,7 +48,7 @@
@@ -241,10 +245,10 @@ index 30cca9ee7aef6abd56a4156d4dfb7e1f191bc542..7cac45142b53c8e407e62108a4c84444
  inline int g_isnan(double f) { return isnan(f); }
  #else
 diff --git a/src/hotspot/share/utilities/ostream.cpp b/src/hotspot/share/utilities/ostream.cpp
-index 04995064fe3a98489bebb3605ceadc9d02b38f95..e25c3a4296577ab796f6d750d20186a4de412381 100644
+index 4156bdc88fd..c314f615fda 100644
 --- a/src/hotspot/share/utilities/ostream.cpp
 +++ b/src/hotspot/share/utilities/ostream.cpp
-@@ -1065,7 +1065,7 @@ bufferedStream::~bufferedStream() {
+@@ -1067,7 +1067,7 @@ bufferedStream::~bufferedStream() {
  
  #ifndef PRODUCT
  
@@ -253,3 +257,6 @@ index 04995064fe3a98489bebb3605ceadc9d02b38f95..e25c3a4296577ab796f6d750d20186a4
  #include <sys/types.h>
  #include <sys/socket.h>
  #include <netinet/in.h>
+-- 
+2.53.0
+

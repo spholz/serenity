@@ -1,0 +1,43 @@
+From c3fcb5a221790955588c51d89a99cc47733507cc Mon Sep 17 00:00:00 2001
+From: Undefine <undefine@undefine.pl>
+Date: Sat, 19 Dec 2026 22:26:39 +0100
+Subject: [PATCH 09/14] Allow java.prefs to compile on SerenityOS
+
+---
+ src/java.prefs/unix/native/libprefs/FileSystemPreferences.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/java.prefs/unix/native/libprefs/FileSystemPreferences.c b/src/java.prefs/unix/native/libprefs/FileSystemPreferences.c
+index 9276f597031..a6f5e02b3e7 100644
+--- a/src/java.prefs/unix/native/libprefs/FileSystemPreferences.c
++++ b/src/java.prefs/unix/native/libprefs/FileSystemPreferences.c
+@@ -55,7 +55,7 @@ Java_java_util_prefs_FileSystemPreferences_chmod(JNIEnv *env,
+     return (jint) result;
+ }
+ 
+-#if defined(_ALLBSD_SOURCE)
++#if defined(_ALLBSD_SOURCE) || defined(__serenity__)
+ typedef struct flock FLOCK;
+ #else
+ typedef struct flock64 FLOCK;
+@@ -102,7 +102,7 @@ Java_java_util_prefs_FileSystemPreferences_lockFile0(JNIEnv *env,
+     if (fd < 0) {
+         result[0] = 0;
+     } else {
+-#if defined(_ALLBSD_SOURCE)
++#if defined(_ALLBSD_SOURCE) || defined(__serenity__)
+         rc = fcntl(fd, F_SETLK, &fl);
+ #else
+         rc = fcntl(fd, F_SETLK64, &fl);
+@@ -137,7 +137,7 @@ Java_java_util_prefs_FileSystemPreferences_unlockFile0(JNIEnv *env,
+     fl.l_start = 0;
+     fl.l_type = F_UNLCK;
+ 
+-#if defined(_ALLBSD_SOURCE)
++#if defined(_ALLBSD_SOURCE) || defined(__serenity__)
+     rc = fcntl(fd, F_SETLK, &fl);
+ #else
+     rc = fcntl(fd, F_SETLK64, &fl);
+-- 
+2.53.0
+
