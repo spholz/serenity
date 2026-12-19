@@ -1,0 +1,22 @@
+From 744c3de3658a9929bcb5378d3f373a37f046fb11 Mon Sep 17 00:00:00 2001
+From: Takuro Ashie <ashie@clear-code.com>
+Date: Mon, 13 Jul 2026 22:09:27 +0900
+Subject: [PATCH] Add text input focus changelog entry
+
+---
+ README.md | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/README.md b/README.md
+index 2241376b4b..4b3a023edf 100644
+--- a/README.md
++++ b/README.md
+@@ -182,6 +182,8 @@ information on what to include when reporting a bug.
+    area (#2130)
+  - Added `glfwResetPreeditText` function to reset preedit of input method
+    (#2130)
++ - Added `glfwSetTextInputFocus` function to set application text input
++   focus for input method handling (#2130)
+  - Added `glfwSetPreeditCandidateCallback` function and
+    `GLFWpreeditcandidatefun` type for preedit candidates (#2130)
+  - Added `glfwGetPreeditCandidate` function to get a preeidt candidate text

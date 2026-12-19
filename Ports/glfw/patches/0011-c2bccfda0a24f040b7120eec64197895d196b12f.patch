@@ -1,0 +1,56 @@
+From c2bccfda0a24f040b7120eec64197895d196b12f Mon Sep 17 00:00:00 2001
+From: Daijiro Fukuda <fukuda@clear-code.com>
+Date: Fri, 7 Apr 2023 18:00:40 +0900
+Subject: [PATCH] Add credit
+
+new
+
+- Daijiro Fukuda
+- Ryo Ichinose (from #658)
+- Yasutaka Kumei (from #658)
+- xfangfang
+
+already in the list
+
+- Takuro Ashie
+- Yoshiki Shibukawa
+---
+ CONTRIBUTORS.md | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/CONTRIBUTORS.md b/CONTRIBUTORS.md
+index 6b453e723a..96369cf28e 100644
+--- a/CONTRIBUTORS.md
++++ b/CONTRIBUTORS.md
+@@ -84,6 +84,7 @@ video tutorials.
+  - Gerald Franz
+  - Mário Freitas
+  - Friz64
++ - Daijiro Fukuda
+  - GeO4d
+  - Marcus Geelnard
+  - Gegy
+@@ -114,6 +115,7 @@ video tutorials.
+  - Charles Huber
+  - Brent Huisman
+  - Florian Hülsmann
++ - Ryo Ichinose
+  - illustris
+  - InKryption
+  - IntellectualKitty
+@@ -133,6 +135,7 @@ video tutorials.
+  - knokko
+  - Peter Knut
+  - Christoph Kubisch
++ - Yasutaka Kumei
+  - Yuri Kunde Schlesner
+  - Rokas Kupstys
+  - Konstantin Käfer
+@@ -301,6 +304,7 @@ video tutorials.
+  - Andy Williams
+  - Joel Winarske
+  - Richard A. Wilkes
++ - xfangfang
+  - Tatsuya Yatagawa
+  - Ryogo Yoshimura
+  - Lukas Zanner

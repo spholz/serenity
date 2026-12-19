@@ -1,0 +1,64 @@
+From 934a37bf1f9b68f39573bbf5160eef73c7af442a Mon Sep 17 00:00:00 2001
+From: Takuro Ashie <ashie@clear-code.com>
+Date: Sun, 21 Jun 2026 16:29:59 +0900
+Subject: [PATCH] Cocoa: Bypass text input system when unfocused
+
+When explicit text input focus is inactive, skip interpretKeyEvents and
+send plain event characters through GLFW text input instead. This
+prevents routing key events through NSTextInput composition while
+preserving normal key input.
+
+Applications that never call glfwSetTextInputFocus keep the previous
+interpretKeyEvents behavior.
+
+On focus out, discard marked text through the existing NSTextInputContext
+reset path. Do not use TIS input source switching for this API.
+
+This builds on the Cocoa input method work from clear-code/glfw#7.
+---
+ CONTRIBUTORS.md    |  1 +
+ src/cocoa_window.m | 12 ++++++++++--
+ 2 files changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/CONTRIBUTORS.md b/CONTRIBUTORS.md
+index 96369cf28e..21f545f6ac 100644
+--- a/CONTRIBUTORS.md
++++ b/CONTRIBUTORS.md
+@@ -88,6 +88,7 @@ video tutorials.
+  - GeO4d
+  - Marcus Geelnard
+  - Gegy
++ - ghostflyby
+  - ghuser404
+  - Charles Giessen
+  - Ryan C. Gordon
+diff --git a/src/cocoa_window.m b/src/cocoa_window.m
+index c09b63e7ce..81b3549530 100644
+--- a/src/cocoa_window.m
++++ b/src/cocoa_window.m
+@@ -573,7 +573,14 @@ - (void)keyDown:(NSEvent *)event
+     if (![self hasMarkedText])
+         _glfwInputKey(window, key, [event keyCode], GLFW_PRESS, mods);
+ 
+-    [self interpretKeyEvents:@[event]];
++    if (!window->textInputFocusInitialized || window->textInputFocus)
++        [self interpretKeyEvents:@[event]];
++    else
++    {
++        NSString* characters = [event characters];
++        if (characters)
++            [self insertText:characters replacementRange:[self selectedRange]];
++    }
+ }
+ 
+ - (void)flagsChanged:(NSEvent *)event
+@@ -2039,7 +2046,8 @@ void _glfwResetPreeditTextCocoa(_GLFWwindow* window)
+ 
+ void _glfwSetTextInputFocusCocoa(_GLFWwindow* window, GLFWbool focused)
+ {
+-    // TODO: Add a safe NSTextInputContext mapping without changing TIS behavior.
++    if (!focused)
++        _glfwResetPreeditTextCocoa(window);
+ }
+ 
+ void _glfwSetIMEStatusCocoa(_GLFWwindow* window, int active)

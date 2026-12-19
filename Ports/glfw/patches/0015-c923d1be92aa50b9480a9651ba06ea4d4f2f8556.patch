@@ -1,0 +1,69 @@
+From c923d1be92aa50b9480a9651ba06ea4d4f2f8556 Mon Sep 17 00:00:00 2001
+From: xfangfang <2553041586@qq.com>
+Date: Tue, 2 Jul 2024 02:57:11 +0800
+Subject: [PATCH] WIN32: Better support for IME
+
+---
+ src/win32_init.c     | 2 ++
+ src/win32_platform.h | 3 +++
+ src/win32_window.c   | 5 ++++-
+ 3 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/src/win32_init.c b/src/win32_init.c
+index 546905ad7a..b809cfe214 100644
+--- a/src/win32_init.c
++++ b/src/win32_init.c
+@@ -182,6 +182,8 @@ static GLFWbool loadLibraries(void)
+             _glfwPlatformGetModuleSymbol(_glfw.win32.imm32.instance, "ImmNotifyIME");
+         _glfw.win32.imm32.ImmReleaseContext_ = (PFN_ImmReleaseContext)
+             _glfwPlatformGetModuleSymbol(_glfw.win32.imm32.instance, "ImmReleaseContext");
++        _glfw.win32.imm32.ImmSetCompositionWindow_ = (PFN_ImmSetCompositionWindow)
++            _glfwPlatformGetModuleSymbol(_glfw.win32.imm32.instance, "ImmSetCompositionWindow");
+         _glfw.win32.imm32.ImmSetCandidateWindow_ = (PFN_ImmSetCandidateWindow)
+             _glfwPlatformGetModuleSymbol(_glfw.win32.imm32.instance, "ImmSetCandidateWindow");
+         _glfw.win32.imm32.ImmSetOpenStatus_ = (PFN_ImmSetOpenStatus)
+diff --git a/src/win32_platform.h b/src/win32_platform.h
+index 2faad17ef0..4df8442f0f 100644
+--- a/src/win32_platform.h
++++ b/src/win32_platform.h
+@@ -268,6 +268,7 @@ typedef UINT (WINAPI * PFN_ImmGetDescriptionW)(HKL,LPWSTR,UINT);
+ typedef BOOL (WINAPI * PFN_ImmGetOpenStatus)(HIMC);
+ typedef BOOL (WINAPI * PFN_ImmNotifyIME)(HIMC,DWORD,DWORD,DWORD);
+ typedef BOOL (WINAPI * PFN_ImmReleaseContext)(HWND,HIMC);
++typedef BOOL (WINAPI * PFN_ImmSetCompositionWindow)(HIMC,LPCOMPOSITIONFORM);
+ typedef BOOL (WINAPI * PFN_ImmSetCandidateWindow)(HIMC,LPCANDIDATEFORM);
+ typedef BOOL (WINAPI * PFN_ImmSetOpenStatus)(HIMC,BOOL);
+ #define ImmGetCandidateListW _glfw.win32.imm32.ImmGetCandidateListW_
+@@ -278,6 +279,7 @@ typedef BOOL (WINAPI * PFN_ImmSetOpenStatus)(HIMC,BOOL);
+ #define ImmGetOpenStatus _glfw.win32.imm32.ImmGetOpenStatus_
+ #define ImmNotifyIME _glfw.win32.imm32.ImmNotifyIME_
+ #define ImmReleaseContext _glfw.win32.imm32.ImmReleaseContext_
++#define ImmSetCompositionWindow _glfw.win32.imm32.ImmSetCompositionWindow_
+ #define ImmSetCandidateWindow _glfw.win32.imm32.ImmSetCandidateWindow_
+ #define ImmSetOpenStatus _glfw.win32.imm32.ImmSetOpenStatus_
+ 
+@@ -476,6 +478,7 @@ typedef struct _GLFWlibraryWin32
+         PFN_ImmGetOpenStatus            ImmGetOpenStatus_;
+         PFN_ImmNotifyIME                ImmNotifyIME_;
+         PFN_ImmReleaseContext           ImmReleaseContext_;
++        PFN_ImmSetCompositionWindow     ImmSetCompositionWindow_;
+         PFN_ImmSetCandidateWindow       ImmSetCandidateWindow_;
+         PFN_ImmSetOpenStatus            ImmSetOpenStatus_;
+     } imm32;
+diff --git a/src/win32_window.c b/src/win32_window.c
+index 1104644ce6..55b9185f4b 100644
+--- a/src/win32_window.c
++++ b/src/win32_window.c
+@@ -2854,8 +2854,11 @@ void _glfwUpdatePreeditCursorRectangleWin32(_GLFWwindow* window)
+     int y = preedit->cursorPosY;
+     int w = preedit->cursorWidth;
+     int h = preedit->cursorHeight;
+-    CANDIDATEFORM excludeRect = { 0, CFS_EXCLUDE, { x, y }, { x, y, x + w, y + h } };
+ 
++    COMPOSITIONFORM areaRect = { CFS_RECT, { x, y }, { x, y, x + w, y + h } };
++    ImmSetCompositionWindow(hIMC, &areaRect);
++
++    CANDIDATEFORM excludeRect = { 0, CFS_EXCLUDE, { x, y }, { x, y, x + w, y + h } };
+     ImmSetCandidateWindow(hIMC, &excludeRect);
+ 
+     ImmReleaseContext(hWnd, hIMC);
