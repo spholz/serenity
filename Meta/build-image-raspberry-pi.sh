@@ -125,6 +125,8 @@ uart_2ndstage=1
 enable_uart=1
 enable_gic=1
 
+force_turbo=1
+
 kernel=Kernel.bin
 
 # Enable the V3D device node.
