@@ -79,3 +79,8 @@ nonbsd native
 Allow the server hotspot to compile on serenity
 
 
+## `0015-hacks.patch`
+
+hacks
+
+
