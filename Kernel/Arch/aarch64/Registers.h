@@ -819,6 +819,9 @@ struct alignas(u64) SCTLR_EL1 {
         system_control_register_el1.SA0 = 1;
         system_control_register_el1.IESB = 1;
 
+        // Allow EL0 to execute DC ZVA.
+        system_control_register_el1.DZE = 1;
+
         // Allow EL0 to read CTR_EL0 (the cache type register).
         system_control_register_el1.UCT = 1;
 
