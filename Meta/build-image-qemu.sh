@@ -12,23 +12,19 @@ PATH="$SCRIPT_DIR/../Toolchain/Local/e2fsprogs/bin:$PATH"
 USE_FUSE2FS=0
 
 if [ "$(id -u)" != 0 ]; then
-    if [ -x "$FUSE2FS_PATH" ] && $FUSE2FS_PATH --help 2>&1 |grep fakeroot > /dev/null; then
-        USE_FUSE2FS=1
-    else
-        set +e
-        ${SUDO} -- "${SHELL}" -c "\"$0\" $* || exit 42"
-        case $? in
-            1)
-                die "this script needs to run as root"
-                ;;
-            42)
-                exit 1
-                ;;
-            *)
-                exit 0
-                ;;
-        esac
-    fi
+    set +e
+    ${SUDO} -- "${SHELL}" -c "\"$0\" $* || exit 42"
+    case $? in
+        1)
+            die "this script needs to run as root"
+            ;;
+        42)
+            exit 1
+            ;;
+        *)
+            exit 0
+            ;;
+    esac
 else
     : "${SUDO_UID:=0}" "${SUDO_GID:=0}"
 fi
