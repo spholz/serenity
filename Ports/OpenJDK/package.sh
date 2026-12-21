@@ -56,5 +56,5 @@ build() {
 install() {
     run mkdir -p ${SERENITY_INSTALL_ROOT}/usr/local/lib/jvm/
     run sh -c "cp ./build/serenity-* ${SERENITY_INSTALL_ROOT}/usr/local/lib/jvm/openjdk-17 -rf"
-    run ln -s "${SERENITY_INSTALL_ROOT}/usr/local/lib/jvm/openjdk-17/jdk/lib/server/libjvm.so" "${SERENITY_INSTALL_ROOT}/usr/local/lib/jvm/openjdk-17/jdk/lib/"
+    run ln -rsf "${SERENITY_INSTALL_ROOT}/usr/local/lib/jvm/openjdk-17/jdk/lib/server/libjvm.so" "${SERENITY_INSTALL_ROOT}/usr/local/lib/jvm/openjdk-17/jdk/lib/"
 }
