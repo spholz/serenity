@@ -129,7 +129,7 @@ extern "C" void exception_common(Kernel::TrapFrame* trap_frame)
                 handle_crash(*trap_frame->regs, "Unexpected software step exception", SIGTRAP, false);
         }
     } else {
-        handle_crash(*trap_frame->regs, "Unexpected exception", SIGSEGV, false);
+        handle_crash(*trap_frame->regs, "Unexpected exception", SIGILL, false);
     }
 
     Processor::disable_interrupts();
