@@ -1,7 +1,7 @@
-From fb215dec36459fb26075819261650ab356033d2d Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Undefine <undefine@undefine.pl>
 Date: Sat, 19 Dec 2026 22:02:38 +0100
-Subject: [PATCH 3/5] Remove templates not supported on SerenityOS
+Subject: [PATCH] Remove templates not supported on SerenityOS
 
 There's no easy way to toggle those off so let's just remove those two
 outright.
@@ -14,7 +14,7 @@ outright.
 
 diff --git a/modules/lwjgl/glfw/src/templates/kotlin/glfw/templates/GLFWNativeEGL.kt b/modules/lwjgl/glfw/src/templates/kotlin/glfw/templates/GLFWNativeEGL.kt
 deleted file mode 100644
-index e2e0c4b3b..000000000
+index e2e0c4b3bdbf9d8c588063f784127d3177758808..0000000000000000000000000000000000000000
 --- a/modules/lwjgl/glfw/src/templates/kotlin/glfw/templates/GLFWNativeEGL.kt
 +++ /dev/null
 @@ -1,190 +0,0 @@
@@ -211,7 +211,7 @@ index e2e0c4b3b..000000000
 \ No newline at end of file
 diff --git a/modules/lwjgl/glfw/src/templates/kotlin/glfw/templates/GLFWVulkan.kt b/modules/lwjgl/glfw/src/templates/kotlin/glfw/templates/GLFWVulkan.kt
 deleted file mode 100644
-index d09807724..000000000
+index d09807724954eac078c0df68c93d82c98e98651f..0000000000000000000000000000000000000000
 --- a/modules/lwjgl/glfw/src/templates/kotlin/glfw/templates/GLFWVulkan.kt
 +++ /dev/null
 @@ -1,256 +0,0 @@
@@ -472,6 +472,3 @@ index d09807724..000000000
 -    }""")
 -}
 \ No newline at end of file
--- 
-2.53.0
-

@@ -1,14 +1,14 @@
-From 714e7d7b2488d0f023801bf53f3246747cd64b4b Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Undefine <undefine@undefine.pl>
 Date: Sat, 19 Dec 2026 22:01:59 +0100
-Subject: [PATCH 1/5] Add support for selecting a target platform
+Subject: [PATCH] Add support for selecting a target platform
 
 ---
  config/build-definitions.xml | 26 +++++++++++++++++---------
  1 file changed, 17 insertions(+), 9 deletions(-)
 
 diff --git a/config/build-definitions.xml b/config/build-definitions.xml
-index 407195ff7..f279a42ad 100644
+index 407195ff7d130c1ff528f655860f57a4072e174d..f279a42ad5471e9471c929794255b84bc3560f5a 100644
 --- a/config/build-definitions.xml
 +++ b/config/build-definitions.xml
 @@ -152,25 +152,33 @@ This script is included in /build.xml and /config/update-dependencies.xml.
@@ -54,6 +54,3 @@ index 407195ff7..f279a42ad 100644
      <property name="platform.remote" value="macosx" if:set="platform.macos"/>
      <property name="platform.remote" value="${platform}"/>
  
--- 
-2.53.0
-

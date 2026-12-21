@@ -1,7 +1,7 @@
-From 5c540cb48f911d087dedb1ab570de03ddddfe59a Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Undefine <undefine@undefine.pl>
 Date: Sat, 19 Dec 2026 22:04:49 +0100
-Subject: [PATCH 5/5] Add support for SerenityOS
+Subject: [PATCH] Add support for SerenityOS
 
 ---
  config/build-definitions.xml                  |   6 +
@@ -23,7 +23,7 @@ Subject: [PATCH 5/5] Add support for SerenityOS
  create mode 100644 modules/lwjgl/core/src/main/java/org/lwjgl/system/serenity/SerenityLibrary.java
 
 diff --git a/config/build-definitions.xml b/config/build-definitions.xml
-index f279a42ad..380cf1c6f 100644
+index f279a42ad5471e9471c929794255b84bc3560f5a..380cf1c6f800d57af0ed054efe00857a7b683bcd 100644
 --- a/config/build-definitions.xml
 +++ b/config/build-definitions.xml
 @@ -161,6 +161,9 @@ This script is included in /build.xml and /config/update-dependencies.xml.
@@ -48,7 +48,7 @@ index f279a42ad..380cf1c6f 100644
      </condition>
 diff --git a/config/serenity/build.xml b/config/serenity/build.xml
 new file mode 100644
-index 000000000..909972c7a
+index 0000000000000000000000000000000000000000..909972c7abafbeb70d815167127fb85a300cbed3
 --- /dev/null
 +++ b/config/serenity/build.xml
 @@ -0,0 +1,134 @@
@@ -188,7 +188,7 @@ index 000000000..909972c7a
 +</project>
 diff --git a/config/serenity/version.script b/config/serenity/version.script
 new file mode 100644
-index 000000000..10108e141
+index 0000000000000000000000000000000000000000..10108e141e42279a2e04d622a7491f17281cb59c
 --- /dev/null
 +++ b/config/serenity/version.script
 @@ -0,0 +1,9 @@
@@ -202,7 +202,7 @@ index 000000000..10108e141
 +    local: *;
 +};
 diff --git a/modules/lwjgl/core/src/main/c/common_tools.h b/modules/lwjgl/core/src/main/c/common_tools.h
-index c6a5bc64a..0b5e5300d 100644
+index c6a5bc64ad45574d622f09b0f8a441d3e0e17af6..0b5e5300dfdfcc118abb515677b4b4e0b6f02e79 100644
 --- a/modules/lwjgl/core/src/main/c/common_tools.h
 +++ b/modules/lwjgl/core/src/main/c/common_tools.h
 @@ -13,6 +13,9 @@
@@ -217,7 +217,7 @@ index c6a5bc64a..0b5e5300d 100644
  #endif
 diff --git a/modules/lwjgl/core/src/main/c/serenity/SerenityConfig.h b/modules/lwjgl/core/src/main/c/serenity/SerenityConfig.h
 new file mode 100644
-index 000000000..9f99ab2de
+index 0000000000000000000000000000000000000000..9f99ab2de03d1a240825f28f7c535fbd63eda26d
 --- /dev/null
 +++ b/modules/lwjgl/core/src/main/c/serenity/SerenityConfig.h
 @@ -0,0 +1,19 @@
@@ -242,7 +242,7 @@ index 000000000..9f99ab2de
 +#define CRITICAL(function) _JavaCritical_##function
 diff --git a/modules/lwjgl/core/src/main/c/serenity/org_lwjgl_system_SerenityLibrary.c b/modules/lwjgl/core/src/main/c/serenity/org_lwjgl_system_SerenityLibrary.c
 new file mode 100644
-index 000000000..eefae724f
+index 0000000000000000000000000000000000000000..eefae724f36b098fe4092b326ae42a7998f915d8
 --- /dev/null
 +++ b/modules/lwjgl/core/src/main/c/serenity/org_lwjgl_system_SerenityLibrary.c
 @@ -0,0 +1,30 @@
@@ -277,7 +277,7 @@ index 000000000..eefae724f
 +
 +EXTERN_C_EXIT
 diff --git a/modules/lwjgl/core/src/main/java/org/lwjgl/system/APIUtil.java b/modules/lwjgl/core/src/main/java/org/lwjgl/system/APIUtil.java
-index 3debbc6c6..9593bd742 100644
+index 3debbc6c6c853c9323882680d8dcad87e1271914..9593bd742983088bd01c97b048de508869d04405 100644
 --- a/modules/lwjgl/core/src/main/java/org/lwjgl/system/APIUtil.java
 +++ b/modules/lwjgl/core/src/main/java/org/lwjgl/system/APIUtil.java
 @@ -128,6 +128,8 @@ public final class APIUtil {
@@ -290,7 +290,7 @@ index 3debbc6c6..9593bd742 100644
                  return new WindowsLibrary(name);
              default:
 diff --git a/modules/lwjgl/core/src/main/java/org/lwjgl/system/Configuration.java b/modules/lwjgl/core/src/main/java/org/lwjgl/system/Configuration.java
-index 19e11f634..9e4aeb8df 100644
+index 19e11f634d64d4d63b785c7fb3fb0b16144ed15b..9e4aeb8dffdc92d697555c46f715a23568ffbed8 100644
 --- a/modules/lwjgl/core/src/main/java/org/lwjgl/system/Configuration.java
 +++ b/modules/lwjgl/core/src/main/java/org/lwjgl/system/Configuration.java
 @@ -593,6 +593,8 @@ public class Configuration<T> {
@@ -303,7 +303,7 @@ index 19e11f634..9e4aeb8df 100644
              case LINUX:
                  return new String[] {"libGLX.so.0", "libGL.so.1", "libGL.so"};
 diff --git a/modules/lwjgl/core/src/main/java/org/lwjgl/system/Platform.java b/modules/lwjgl/core/src/main/java/org/lwjgl/system/Platform.java
-index a2113c94c..6446691bb 100644
+index a2113c94cd0bd3868ee26c4918fdbce373b10fa9..6446691bb70c3c4b20c74dad560537b3e55fdd94 100644
 --- a/modules/lwjgl/core/src/main/java/org/lwjgl/system/Platform.java
 +++ b/modules/lwjgl/core/src/main/java/org/lwjgl/system/Platform.java
 @@ -51,6 +51,18 @@ public enum Platform {
@@ -336,7 +336,7 @@ index a2113c94c..6446691bb 100644
          }
 diff --git a/modules/lwjgl/core/src/main/java/org/lwjgl/system/serenity/SerenityLibrary.java b/modules/lwjgl/core/src/main/java/org/lwjgl/system/serenity/SerenityLibrary.java
 new file mode 100644
-index 000000000..f75efc785
+index 0000000000000000000000000000000000000000..f75efc785cdbd7b85a24491d24ea76e4b8a62cae
 --- /dev/null
 +++ b/modules/lwjgl/core/src/main/java/org/lwjgl/system/serenity/SerenityLibrary.java
 @@ -0,0 +1,55 @@
@@ -396,7 +396,7 @@ index 000000000..f75efc785
 +
 +}
 diff --git a/modules/lwjgl/openal/src/main/java/org/lwjgl/openal/ALC.java b/modules/lwjgl/openal/src/main/java/org/lwjgl/openal/ALC.java
-index 3d8cc298b..1688510cc 100644
+index 3d8cc298b748726d45c7707badeda62e140f6ff4..1688510ccb066ddc48ad310077696fd44b35cc2a 100644
 --- a/modules/lwjgl/openal/src/main/java/org/lwjgl/openal/ALC.java
 +++ b/modules/lwjgl/openal/src/main/java/org/lwjgl/openal/ALC.java
 @@ -62,6 +62,7 @@ public final class ALC {
@@ -407,6 +407,3 @@ index 3d8cc298b..1688510cc 100644
                  libName = "openal";
                  break;
              case WINDOWS:
--- 
-2.53.0
-

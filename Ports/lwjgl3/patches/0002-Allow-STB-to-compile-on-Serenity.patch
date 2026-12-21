@@ -1,14 +1,14 @@
-From 399e15cda6e71e104fee4c8ff0a95586209ba013 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Undefine <undefine@undefine.pl>
 Date: Sat, 19 Dec 2026 22:02:20 +0100
-Subject: [PATCH 2/5] Allow STB to compile on Serenity
+Subject: [PATCH] Allow STB to compile on Serenity
 
 ---
  modules/lwjgl/stb/src/main/c/stb_vorbis.c | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/modules/lwjgl/stb/src/main/c/stb_vorbis.c b/modules/lwjgl/stb/src/main/c/stb_vorbis.c
-index 3e5c2504c..fb8c0586a 100644
+index 3e5c2504c08f76b9d04e4adfbce80818631e835e..fb8c0586a3dfe7f354860fee45dade307f5c679c 100644
 --- a/modules/lwjgl/stb/src/main/c/stb_vorbis.c
 +++ b/modules/lwjgl/stb/src/main/c/stb_vorbis.c
 @@ -588,7 +588,7 @@ enum STBVorbisError
@@ -20,6 +20,3 @@ index 3e5c2504c..fb8c0586a 100644
        #include <alloca.h>
     #endif
  #else // STB_VORBIS_NO_CRT
--- 
-2.53.0
-
