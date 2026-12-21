@@ -17,6 +17,7 @@ keep_environment_variables=(
     'SERENITY_ARCH'
     'SERENITY_TOOLCHAIN'
     'VISUAL'
+    'JAVA8_HOME'
 )
 
 for environment_variable_name in "${keep_environment_variables[@]}"; do
