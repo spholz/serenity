@@ -49,3 +49,33 @@ java.base: Update native modules to support Serenity
 java.base: Enable java.lang.Process on serenity
 
 
+## `0009-Allow-java.prefs-to-compile-on-SerenityOS.patch`
+
+Allow java.prefs to compile on SerenityOS
+
+
+## `0010-Port-java.desktop-to-SerenityOS.patch`
+
+Port java.desktop to SerenityOS
+
+
+## `0011-prefs.patch`
+
+prefs
+
+
+## `0012-workarounds-for-bsd.patch`
+
+workarounds for bsd
+
+
+## `0013-nonbsd-native.patch`
+
+nonbsd native
+
+
+## `0014-Allow-the-server-hotspot-to-compile-on-serenity.patch`
+
+Allow the server hotspot to compile on serenity
+
+

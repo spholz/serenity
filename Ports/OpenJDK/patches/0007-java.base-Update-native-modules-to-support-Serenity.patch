@@ -1,7 +1,7 @@
-From 18cc1d2811d0c9a3ece232841ec806c8848aa025 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Timur Sultanov <SultanovTS@yandex.ru>
 Date: Wed, 16 Feb 2022 21:06:23 +0300
-Subject: [PATCH 07/14] java.base: Update native modules to support Serenity
+Subject: [PATCH] java.base: Update native modules to support Serenity
 
 ---
  .../nio/ch/SocketOptionRegistry.java.template | 21 +++++
@@ -28,7 +28,7 @@ Subject: [PATCH 07/14] java.base: Update native modules to support Serenity
  21 files changed, 205 insertions(+), 16 deletions(-)
 
 diff --git a/src/java.base/share/classes/sun/nio/ch/SocketOptionRegistry.java.template b/src/java.base/share/classes/sun/nio/ch/SocketOptionRegistry.java.template
-index 0672ced15e2..55bde3569d9 100644
+index 0672ced15e268cd5f07cabd91793eafe441e6fa8..55bde3569d9a429e5e24ad39e393bdb8149f956c 100644
 --- a/src/java.base/share/classes/sun/nio/ch/SocketOptionRegistry.java.template
 +++ b/src/java.base/share/classes/sun/nio/ch/SocketOptionRegistry.java.template
 @@ -50,6 +50,24 @@
@@ -67,7 +67,7 @@ index 0672ced15e2..55bde3569d9 100644
                  StandardProtocolFamily.INET6), new OptionKey(41, IPV6_TCLASS));
              map.put(new RegistryKey(StandardSocketOptions.PREFIX_IP_MULTICAST_IF,
 diff --git a/src/java.base/share/native/libjava/io_util.h b/src/java.base/share/native/libjava/io_util.h
-index 6e960c0347f..cbd1d087ed5 100644
+index 6e960c0347fe7cf8d2d40211a9b8f744673f1a05..cbd1d087ed50ba0a74e35e7e1c1cec0ef0aa4ccf 100644
 --- a/src/java.base/share/native/libjava/io_util.h
 +++ b/src/java.base/share/native/libjava/io_util.h
 @@ -30,11 +30,14 @@ extern jfieldID IO_fd_fdID;
@@ -87,7 +87,7 @@ index 6e960c0347f..cbd1d087ed5 100644
  #define O_DSYNC O_FSYNC
  #endif
 diff --git a/src/java.base/share/native/libjli/jli_util.h b/src/java.base/share/native/libjli/jli_util.h
-index 6aa26a04f77..35cff6b4005 100644
+index 6aa26a04f77a9085f7fda850c006f503d44f9005..35cff6b4005e596cc1cd3224e87b94d634fc80a9 100644
 --- a/src/java.base/share/native/libjli/jli_util.h
 +++ b/src/java.base/share/native/libjli/jli_util.h
 @@ -104,6 +104,9 @@ JLI_CmdToArgs(char *cmdline);
@@ -101,7 +101,7 @@ index 6aa26a04f77..35cff6b4005 100644
  #define JLI_Lseek                       lseek
  #endif
 diff --git a/src/java.base/share/native/libzip/zip_util.c b/src/java.base/share/native/libzip/zip_util.c
-index 52c2e504410..352e7baa096 100644
+index 52c2e50441016fcb3f0a300d713dc0cbc0c5e7ec..352e7baa096720b4a00a05af7e5a32183842ce2f 100644
 --- a/src/java.base/share/native/libzip/zip_util.c
 +++ b/src/java.base/share/native/libzip/zip_util.c
 @@ -46,7 +46,7 @@
@@ -114,7 +114,7 @@ index 52c2e504410..352e7baa096 100644
  #define mmap64 mmap
  #endif
 diff --git a/src/java.base/unix/classes/sun/nio/fs/UnixConstants.java.template b/src/java.base/unix/classes/sun/nio/fs/UnixConstants.java.template
-index d60283d24aa..cc953ba3a89 100644
+index d60283d24aafd83854c2506de5b5a88d2e13ac5f..cc953ba3a89456c70d5bf98225fdaaea6acba2ed 100644
 --- a/src/java.base/unix/classes/sun/nio/fs/UnixConstants.java.template
 +++ b/src/java.base/unix/classes/sun/nio/fs/UnixConstants.java.template
 @@ -31,6 +31,95 @@
@@ -223,7 +223,7 @@ index d60283d24aa..cc953ba3a89 100644
  #else
      // not supported (dummy values will not be used at runtime).
 diff --git a/src/java.base/unix/native/libjava/ProcessHandleImpl_unix.c b/src/java.base/unix/native/libjava/ProcessHandleImpl_unix.c
-index 8b900dcf6f6..d47b3435139 100644
+index 8b900dcf6f64f22f88bfc7af0ff881290e06705e..d47b34351390ea45947cd115f2c71481c7ed1665 100644
 --- a/src/java.base/unix/native/libjava/ProcessHandleImpl_unix.c
 +++ b/src/java.base/unix/native/libjava/ProcessHandleImpl_unix.c
 @@ -488,7 +488,7 @@ void unix_getUserInfo(JNIEnv* env, jobject jinfo, uid_t uid) {
@@ -236,7 +236,7 @@ index 8b900dcf6f6..d47b3435139 100644
  /*
   * Returns the children of the requested pid and optionally each parent and
 diff --git a/src/java.base/unix/native/libjava/TimeZone_md.c b/src/java.base/unix/native/libjava/TimeZone_md.c
-index ed65c5b72bd..bb0c1d5eea3 100644
+index ed65c5b72bdeb0b92c142fe429af772692a5c6d1..bb0c1d5eea32c0162222cb5db6c10e60fb7640e5 100644
 --- a/src/java.base/unix/native/libjava/TimeZone_md.c
 +++ b/src/java.base/unix/native/libjava/TimeZone_md.c
 @@ -53,7 +53,7 @@ static char *isFileIdentical(char* buf, size_t size, char *pathname);
@@ -258,7 +258,7 @@ index ed65c5b72bd..bb0c1d5eea3 100644
  /*
   * Returns a pointer to the zone ID portion of the given zoneinfo file
 diff --git a/src/java.base/unix/native/libjava/io_util_md.c b/src/java.base/unix/native/libjava/io_util_md.c
-index e207c57d49b..8afabc544ca 100644
+index e207c57d49b751b03a845f6ab2f053f8bbb38b30..8afabc544caada520dc990b649895acee3b95c46 100644
 --- a/src/java.base/unix/native/libjava/io_util_md.c
 +++ b/src/java.base/unix/native/libjava/io_util_md.c
 @@ -30,7 +30,7 @@
@@ -271,7 +271,7 @@ index e207c57d49b..8afabc544ca 100644
  #endif
  
 diff --git a/src/java.base/unix/native/libjava/io_util_md.h b/src/java.base/unix/native/libjava/io_util_md.h
-index 3dccf64f41f..3e9e7d3b09e 100644
+index 3dccf64f41f7bc2cecada62d428514afcb94ef10..3e9e7d3b09e07866eb02f3c40e60ce090c546dda 100644
 --- a/src/java.base/unix/native/libjava/io_util_md.h
 +++ b/src/java.base/unix/native/libjava/io_util_md.h
 @@ -66,7 +66,7 @@ FD getFD(JNIEnv *env, jobject cur, jfieldID fid);
@@ -295,7 +295,7 @@ index 3dccf64f41f..3e9e7d3b09e 100644
   * On Solaris, the handle field is unused
   */
 diff --git a/src/java.base/unix/native/libjsig/jsig.c b/src/java.base/unix/native/libjsig/jsig.c
-index 409b9399e8d..8ce34123bf1 100644
+index 409b9399e8d9987e542380b12a98f9f7fe07fdb7..8ce34123bf11bb43f6320d78ef812fb4bbe66fe3 100644
 --- a/src/java.base/unix/native/libjsig/jsig.c
 +++ b/src/java.base/unix/native/libjsig/jsig.c
 @@ -100,6 +100,10 @@ static sa_handler_t call_os_signal(int sig, sa_handler_t disp,
@@ -310,7 +310,7 @@ index 409b9399e8d..8ce34123bf1 100644
      // Deprecation warning first time through
      fprintf(stderr, HOTSPOT_VM_DISTRO " VM warning: the use of signal() and sigset() "
 diff --git a/src/java.base/unix/native/libnet/Inet4AddressImpl.c b/src/java.base/unix/native/libnet/Inet4AddressImpl.c
-index 5b8f38b4523..fa90e9d94fd 100644
+index 5b8f38b452324083d5c71c501eb6013a5eacd3c0..fa90e9d94fdd22e3128f28f4fc280cc433858d01 100644
 --- a/src/java.base/unix/native/libnet/Inet4AddressImpl.c
 +++ b/src/java.base/unix/native/libnet/Inet4AddressImpl.c
 @@ -339,6 +339,7 @@ static jboolean
@@ -331,7 +331,7 @@ index 5b8f38b4523..fa90e9d94fd 100644
  }
  
 diff --git a/src/java.base/unix/native/libnet/Inet6AddressImpl.c b/src/java.base/unix/native/libnet/Inet6AddressImpl.c
-index e9e7adb192b..463fd65b015 100644
+index e9e7adb192b29b38f3700e45dd763eece668ad05..463fd65b0156ce883a377eab49e88fe864d8e574 100644
 --- a/src/java.base/unix/native/libnet/Inet6AddressImpl.c
 +++ b/src/java.base/unix/native/libnet/Inet6AddressImpl.c
 @@ -29,7 +29,9 @@
@@ -361,7 +361,7 @@ index e9e7adb192b..463fd65b015 100644
  }
  
 diff --git a/src/java.base/unix/native/libnet/NetworkInterface.c b/src/java.base/unix/native/libnet/NetworkInterface.c
-index 6dbef972e4c..aa240a5256d 100644
+index 6dbef972e4c2a113ec9d9989d29357314ff57c76..aa240a5256df3222c067ed6a6b159807592f0720 100644
 --- a/src/java.base/unix/native/libnet/NetworkInterface.c
 +++ b/src/java.base/unix/native/libnet/NetworkInterface.c
 @@ -43,6 +43,10 @@
@@ -411,7 +411,7 @@ index 6dbef972e4c..aa240a5256d 100644
  }
  
 diff --git a/src/java.base/unix/native/libnet/net_util_md.h b/src/java.base/unix/native/libnet/net_util_md.h
-index 68835987b64..f99b112077e 100644
+index 68835987b64008df1c7e02b17d8b302fac289d22..f99b112077eb95081c2c61ae7e3cd4664520f5aa 100644
 --- a/src/java.base/unix/native/libnet/net_util_md.h
 +++ b/src/java.base/unix/native/libnet/net_util_md.h
 @@ -30,6 +30,10 @@
@@ -426,7 +426,7 @@ index 68835987b64..f99b112077e 100644
   * Macros and constants
   */
 diff --git a/src/java.base/unix/native/libnio/MappedMemoryUtils.c b/src/java.base/unix/native/libnio/MappedMemoryUtils.c
-index 4c9b72e51ad..122c3cfc3cb 100644
+index 4c9b72e51ad3d0c0eb1c60799cd185a40482f5e2..122c3cfc3cbe3939a52cec899e680535a10dffee 100644
 --- a/src/java.base/unix/native/libnio/MappedMemoryUtils.c
 +++ b/src/java.base/unix/native/libnio/MappedMemoryUtils.c
 @@ -58,6 +58,7 @@ JNIEXPORT jboolean JNICALL
@@ -448,7 +448,7 @@ index 4c9b72e51ad..122c3cfc3cb 100644
  
  
 diff --git a/src/java.base/unix/native/libnio/ch/FileChannelImpl.c b/src/java.base/unix/native/libnio/ch/FileChannelImpl.c
-index 8cc753e6aa0..28fa5526972 100644
+index 8cc753e6aa090c14623afecb47f59281eeddea88..28fa5526972b032681905fa5a9e6e716467a2423 100644
 --- a/src/java.base/unix/native/libnio/ch/FileChannelImpl.c
 +++ b/src/java.base/unix/native/libnio/ch/FileChannelImpl.c
 @@ -39,6 +39,9 @@
@@ -462,7 +462,7 @@ index 8cc753e6aa0..28fa5526972 100644
  
  #include "jni.h"
 diff --git a/src/java.base/unix/native/libnio/ch/FileDispatcherImpl.c b/src/java.base/unix/native/libnio/ch/FileDispatcherImpl.c
-index c0c31d6ab2c..3a4d8a632be 100644
+index c0c31d6ab2cec8445aac9c85645052cbc9200034..3a4d8a632becb07c46879badfa652b93a9523c34 100644
 --- a/src/java.base/unix/native/libnio/ch/FileDispatcherImpl.c
 +++ b/src/java.base/unix/native/libnio/ch/FileDispatcherImpl.c
 @@ -40,7 +40,7 @@
@@ -487,7 +487,7 @@ index c0c31d6ab2c..3a4d8a632be 100644
  #include "jni_util.h"
  #include "jvm.h"
 diff --git a/src/java.base/unix/native/libnio/ch/FileKey.c b/src/java.base/unix/native/libnio/ch/FileKey.c
-index bdb42a6324b..a433cdf0134 100644
+index bdb42a6324b685400fd2a6893b80f7504cea56b6..a433cdf013471f584b06dcd6592ffc4ddb525d7c 100644
 --- a/src/java.base/unix/native/libnio/ch/FileKey.c
 +++ b/src/java.base/unix/native/libnio/ch/FileKey.c
 @@ -30,7 +30,7 @@
@@ -500,7 +500,7 @@ index bdb42a6324b..a433cdf0134 100644
  
  #define fstat64 fstat
 diff --git a/src/java.base/unix/native/libnio/ch/NativeThread.c b/src/java.base/unix/native/libnio/ch/NativeThread.c
-index d9ccb1a7aa3..b9d25154c2b 100644
+index d9ccb1a7aa32a3eac95c90a55a4703a0fca0c9a5..b9d25154c2baf5d1d96df141161395ff9a6a51a3 100644
 --- a/src/java.base/unix/native/libnio/ch/NativeThread.c
 +++ b/src/java.base/unix/native/libnio/ch/NativeThread.c
 @@ -40,7 +40,7 @@
@@ -513,7 +513,7 @@ index d9ccb1a7aa3..b9d25154c2b 100644
    #define INTERRUPT_SIGNAL SIGIO
  #else
 diff --git a/src/java.base/unix/native/libnio/ch/Net.c b/src/java.base/unix/native/libnio/ch/Net.c
-index 563d337006b..222ee9aa4c9 100644
+index 563d337006b82c8d63c689f1bfadd7256cfee62f..222ee9aa4c9ea732767cdb028a34f209e191f424 100644
 --- a/src/java.base/unix/native/libnio/ch/Net.c
 +++ b/src/java.base/unix/native/libnio/ch/Net.c
 @@ -751,7 +751,7 @@ JNIEXPORT jint JNICALL
@@ -526,7 +526,7 @@ index 563d337006b..222ee9aa4c9 100644
      return IOS_UNAVAILABLE;
  #else
 diff --git a/src/java.base/unix/native/libnio/fs/UnixNativeDispatcher.c b/src/java.base/unix/native/libnio/fs/UnixNativeDispatcher.c
-index 60f1b2c4132..f257b51da87 100644
+index 60f1b2c41323b21784ebdcca813bf2f01a855b1e..f257b51da87aed72317d05c00b51cae31d20f370 100644
 --- a/src/java.base/unix/native/libnio/fs/UnixNativeDispatcher.c
 +++ b/src/java.base/unix/native/libnio/fs/UnixNativeDispatcher.c
 @@ -58,7 +58,7 @@
@@ -603,6 +603,3 @@ index 60f1b2c4132..f257b51da87 100644
  
      return gid;
  }
--- 
-2.53.0
-

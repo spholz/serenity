@@ -1,7 +1,7 @@
-From bd216680c2f6fbd307178ea28c39c5eb8dd7322c Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Undefine <undefine@undefine.pl>
 Date: Sat, 19 Dec 2026 22:44:56 +0100
-Subject: [PATCH 14/14] Allow the server hotspot to compile on serenity
+Subject: [PATCH] Allow the server hotspot to compile on serenity
 
 ---
  src/hotspot/os_cpu/bsd_x86/bytes_bsd_x86.hpp  |  4 +++
@@ -12,7 +12,7 @@ Subject: [PATCH 14/14] Allow the server hotspot to compile on serenity
  5 files changed, 36 insertions(+), 5 deletions(-)
 
 diff --git a/src/hotspot/os_cpu/bsd_x86/bytes_bsd_x86.hpp b/src/hotspot/os_cpu/bsd_x86/bytes_bsd_x86.hpp
-index f496c125a68..4b98472bf8c 100644
+index f496c125a680d139c928426c412f5b9d8bd3e09c..4b98472bf8c6c93aa213ac90b32970c27553eec0 100644
 --- a/src/hotspot/os_cpu/bsd_x86/bytes_bsd_x86.hpp
 +++ b/src/hotspot/os_cpu/bsd_x86/bytes_bsd_x86.hpp
 @@ -29,6 +29,10 @@
@@ -27,7 +27,7 @@ index f496c125a68..4b98472bf8c 100644
  #  if defined(__APPLE__)
  #    define bswap_16(x) OSSwapInt16(x)
 diff --git a/src/hotspot/os_cpu/bsd_x86/os_bsd_x86.cpp b/src/hotspot/os_cpu/bsd_x86/os_bsd_x86.cpp
-index 14f5cf5de4a..6aee9135f6e 100644
+index 14f5cf5de4a774a1933bdcf7c53d319e5161fcea..6aee9135f6ee0bd122ee97a68092ee34cf4d3254 100644
 --- a/src/hotspot/os_cpu/bsd_x86/os_bsd_x86.cpp
 +++ b/src/hotspot/os_cpu/bsd_x86/os_bsd_x86.cpp
 @@ -74,10 +74,14 @@
@@ -126,7 +126,7 @@ index 14f5cf5de4a..6aee9135f6e 100644
    st->cr();
  }
 diff --git a/src/hotspot/share/gc/shenandoah/shenandoahNumberSeq.cpp b/src/hotspot/share/gc/shenandoah/shenandoahNumberSeq.cpp
-index c0fc3aca5a7..3ceebe59bba 100644
+index c0fc3aca5a7c6216d653bb24f008d55acda21c7a..3ceebe59bbac386daf0513ac02a380c9110e7e7c 100644
 --- a/src/hotspot/share/gc/shenandoah/shenandoahNumberSeq.cpp
 +++ b/src/hotspot/share/gc/shenandoah/shenandoahNumberSeq.cpp
 @@ -69,7 +69,7 @@ void HdrSeq::add(double val) {
@@ -148,7 +148,7 @@ index c0fc3aca5a7..3ceebe59bba 100644
        }
      }
 diff --git a/src/hotspot/share/interpreter/templateInterpreter.cpp b/src/hotspot/share/interpreter/templateInterpreter.cpp
-index 322a21b6aa7..5f7e62aa53d 100644
+index 322a21b6aa7832e27c0ea2f78704b96a89ede8f3..5f7e62aa53d14c318ac38afc953da7668b3ce704 100644
 --- a/src/hotspot/share/interpreter/templateInterpreter.cpp
 +++ b/src/hotspot/share/interpreter/templateInterpreter.cpp
 @@ -145,7 +145,7 @@ void EntryPoint::print() {
@@ -161,7 +161,7 @@ index 322a21b6aa7..5f7e62aa53d 100644
    while (i-- > 0) {
      if (_entry[i] != y._entry[i]) return false;
 diff --git a/src/hotspot/share/interpreter/templateInterpreter.hpp b/src/hotspot/share/interpreter/templateInterpreter.hpp
-index 23a6a7f7007..30fecacff41 100644
+index 23a6a7f70077bfa10142ae09d03863786549c755..30fecacff41101a27bd76da01f233cf67562c3d5 100644
 --- a/src/hotspot/share/interpreter/templateInterpreter.hpp
 +++ b/src/hotspot/share/interpreter/templateInterpreter.hpp
 @@ -56,7 +56,7 @@ class EntryPoint {
@@ -173,6 +173,3 @@ index 23a6a7f7007..30fecacff41 100644
  };
  
  
--- 
-2.53.0
-

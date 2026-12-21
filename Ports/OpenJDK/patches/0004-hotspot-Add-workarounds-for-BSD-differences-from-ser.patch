@@ -1,8 +1,7 @@
-From 1f8492f5b3a1d7735ebdefd621e61dcd2a148f44 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Andrew Kaster <akaster@serenityos.org>
 Date: Sun, 12 Jun 2022 15:51:39 -0600
-Subject: [PATCH 04/14] hotspot: Add workarounds for BSD differences from
- serenity
+Subject: [PATCH] hotspot: Add workarounds for BSD differences from serenity
 
 For the most part, we can pretend to be *BSD.
 
@@ -22,7 +21,7 @@ Co-Authored-By: Timur Sultanov <sultanovts@yandex.ru>
  7 files changed, 114 insertions(+), 7 deletions(-)
 
 diff --git a/src/hotspot/os/bsd/attachListener_bsd.cpp b/src/hotspot/os/bsd/attachListener_bsd.cpp
-index a79df5dbdd4..ad0dd6585ba 100644
+index a79df5dbdd482e4f50d0d3f6f089c3b8b4f066fa..ad0dd6585bacdac2ff12c4f9c2ad9c6d011b1db6 100644
 --- a/src/hotspot/os/bsd/attachListener_bsd.cpp
 +++ b/src/hotspot/os/bsd/attachListener_bsd.cpp
 @@ -357,11 +357,23 @@ BsdAttachOperation* BsdAttachListener::dequeue() {
@@ -50,7 +49,7 @@ index a79df5dbdd4..ad0dd6585ba 100644
      if (!os::Posix::matches_effective_uid_and_gid_or_root(puid, pgid)) {
        log_debug(attach)("euid/egid check failed (%d/%d vs %d/%d)", puid, pgid,
 diff --git a/src/hotspot/os/bsd/osThread_bsd.cpp b/src/hotspot/os/bsd/osThread_bsd.cpp
-index 9eba7288fbe..d7164e5d5f2 100644
+index 9eba7288fbe36fbe2149fb54c5709b5fd3f098ba..d7164e5d5f2151e71b535ccf998a5c9b260ad160 100644
 --- a/src/hotspot/os/bsd/osThread_bsd.cpp
 +++ b/src/hotspot/os/bsd/osThread_bsd.cpp
 @@ -31,13 +31,17 @@
@@ -73,7 +72,7 @@ index 9eba7288fbe..d7164e5d5f2 100644
    _ucontext         = NULL;
    _expanding_stack  = 0;
 diff --git a/src/hotspot/os/bsd/os_bsd.cpp b/src/hotspot/os/bsd/os_bsd.cpp
-index a216c318586..512d93e0088 100644
+index a216c3185861580778c6135bb7e1a5e0b3314dd7..512d93e00881074eb90e066d097222dfc94c5a54 100644
 --- a/src/hotspot/os/bsd/os_bsd.cpp
 +++ b/src/hotspot/os/bsd/os_bsd.cpp
 @@ -87,8 +87,10 @@
@@ -306,7 +305,7 @@ index a216c318586..512d93e0088 100644
  
  void os::pause() {
 diff --git a/src/hotspot/os/bsd/os_perf_bsd.cpp b/src/hotspot/os/bsd/os_perf_bsd.cpp
-index 546cef8edc5..2febd4a0afe 100644
+index 546cef8edc5b74c416eabd39d530f5fa8ecc1f1a..2febd4a0afe36428550d9f5d9e904a46cac9b8d4 100644
 --- a/src/hotspot/os/bsd/os_perf_bsd.cpp
 +++ b/src/hotspot/os/bsd/os_perf_bsd.cpp
 @@ -419,6 +419,9 @@ NetworkPerformanceInterface::NetworkPerformance::~NetworkPerformance() {
@@ -328,7 +327,7 @@ index 546cef8edc5..2febd4a0afe 100644
  
  NetworkPerformanceInterface::NetworkPerformanceInterface() {
 diff --git a/src/hotspot/os_cpu/bsd_zero/bytes_bsd_zero.hpp b/src/hotspot/os_cpu/bsd_zero/bytes_bsd_zero.hpp
-index 0da7ecc7892..bd1ee9a6756 100644
+index 0da7ecc7892dc74b21caf5c9ac831d6ab45aae2e..bd1ee9a6756e040733b30cef6823053f793d7c75 100644
 --- a/src/hotspot/os_cpu/bsd_zero/bytes_bsd_zero.hpp
 +++ b/src/hotspot/os_cpu/bsd_zero/bytes_bsd_zero.hpp
 @@ -30,6 +30,8 @@
@@ -341,7 +340,7 @@ index 0da7ecc7892..bd1ee9a6756 100644
  #  include <sys/endian.h>
  #endif
 diff --git a/src/hotspot/os_cpu/bsd_zero/os_bsd_zero.cpp b/src/hotspot/os_cpu/bsd_zero/os_bsd_zero.cpp
-index f018fe0e41a..857110241e2 100644
+index f018fe0e41afc4f29e6b03d5a98d5e48aeb5321d..857110241e2f5c3a7a93b340f164a776af197b35 100644
 --- a/src/hotspot/os_cpu/bsd_zero/os_bsd_zero.cpp
 +++ b/src/hotspot/os_cpu/bsd_zero/os_bsd_zero.cpp
 @@ -23,11 +23,15 @@
@@ -388,7 +387,7 @@ index f018fe0e41a..857110241e2 100644
    pthread_attr_t attr;
  
 diff --git a/src/hotspot/share/classfile/classLoader.cpp b/src/hotspot/share/classfile/classLoader.cpp
-index 501fed37bad..ada551f1daa 100644
+index 501fed37badb31d0cc823065483c4f104968180f..ada551f1daa06833f42e4b45226e722c4a0b3b06 100644
 --- a/src/hotspot/share/classfile/classLoader.cpp
 +++ b/src/hotspot/share/classfile/classLoader.cpp
 @@ -249,7 +249,7 @@ ClassFileStream* ClassPathDirEntry::open_stream(JavaThread* current, const char*
@@ -400,6 +399,3 @@ index 501fed37bad..ada551f1daa 100644
      if (file_handle != -1) {
        // read contents into resource array
        u1* buffer = NEW_RESOURCE_ARRAY(u1, st.st_size);
--- 
-2.53.0
-

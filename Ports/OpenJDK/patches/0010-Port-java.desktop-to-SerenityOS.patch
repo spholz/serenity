@@ -1,7 +1,7 @@
-From aa7095a19ab5d589b8af0c708c449cbfb9894092 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Undefine <undefine@undefine.pl>
 Date: Sat, 19 Dec 2026 22:30:30 +0100
-Subject: [PATCH 10/14] Port java.desktop to SerenityOS
+Subject: [PATCH] Port java.desktop to SerenityOS
 
 ---
  make/modules/java.desktop/Java.gmk            |  2 +-
@@ -16,7 +16,7 @@ Subject: [PATCH 10/14] Port java.desktop to SerenityOS
  create mode 100644 src/java.desktop/serenity/classes/sun/awt/PlatformGraphicsInfo.java
 
 diff --git a/make/modules/java.desktop/Java.gmk b/make/modules/java.desktop/Java.gmk
-index b7cf961a847..3171a136674 100644
+index b7cf961a84768946559bc5036ea615b6387fbe3d..3171a1366742070071b315664ebf531063e9e8a7 100644
 --- a/make/modules/java.desktop/Java.gmk
 +++ b/make/modules/java.desktop/Java.gmk
 @@ -64,7 +64,7 @@ EXCLUDE_FILES += \
@@ -29,7 +29,7 @@ index b7cf961a847..3171a136674 100644
    EXCLUDES += \
        sun/awt/screencast \
 diff --git a/make/modules/java.desktop/Lib.gmk b/make/modules/java.desktop/Lib.gmk
-index 22b07289adf..e8760fb6189 100644
+index 22b07289adf7ac2fa5b2e037a70e77937111312f..e8760fb61893a03f26b7f17112f48567aa8567c6 100644
 --- a/make/modules/java.desktop/Lib.gmk
 +++ b/make/modules/java.desktop/Lib.gmk
 @@ -40,7 +40,7 @@ include lib/Awt2dLibraries.gmk
@@ -42,7 +42,7 @@ index 22b07289adf..e8760fb6189 100644
    LIBJSOUND_CFLAGS := \
        $(ALSA_CFLAGS) \
 diff --git a/make/modules/java.desktop/lib/Awt2dLibraries.gmk b/make/modules/java.desktop/lib/Awt2dLibraries.gmk
-index c4a1e5ad1a7..bcb6d7dd647 100644
+index c4a1e5ad1a731a640937e7b21adb82606e114578..bcb6d7dd647670613606e640adcbea2c56a9fdf3 100644
 --- a/make/modules/java.desktop/lib/Awt2dLibraries.gmk
 +++ b/make/modules/java.desktop/lib/Awt2dLibraries.gmk
 @@ -77,7 +77,7 @@ ifeq ($(call isTargetOs, windows), true)
@@ -116,7 +116,7 @@ index c4a1e5ad1a7..bcb6d7dd647 100644
        ifeq ($(call isTargetOs, aix), true)
 diff --git a/src/java.desktop/serenity/classes/sun/awt/PlatformGraphicsInfo.java b/src/java.desktop/serenity/classes/sun/awt/PlatformGraphicsInfo.java
 new file mode 100644
-index 00000000000..39035291240
+index 0000000000000000000000000000000000000000..390352912408246bb80e26519af3db1ffed8037c
 --- /dev/null
 +++ b/src/java.desktop/serenity/classes/sun/awt/PlatformGraphicsInfo.java
 @@ -0,0 +1,26 @@
@@ -147,7 +147,7 @@ index 00000000000..39035291240
 +    }
 +}
 diff --git a/src/java.desktop/share/native/common/awt/medialib/mlib_sys.c b/src/java.desktop/share/native/common/awt/medialib/mlib_sys.c
-index 856361eb65b..2114ef8844c 100644
+index 856361eb65ba4a11bf9231110c8fcb03eb72c6aa..2114ef8844cc9b647269ec0e1c80f1fcc3576dac 100644
 --- a/src/java.desktop/share/native/common/awt/medialib/mlib_sys.c
 +++ b/src/java.desktop/share/native/common/awt/medialib/mlib_sys.c
 @@ -29,7 +29,7 @@
@@ -170,7 +170,7 @@ index 856361eb65b..2114ef8844c 100644
    return (void *) memalign(8, size);
  #endif /* _MSC_VER */
 diff --git a/src/java.desktop/unix/native/common/awt/fontpath.c b/src/java.desktop/unix/native/common/awt/fontpath.c
-index df35e78e6e1..587657b9063 100644
+index df35e78e6e187c3452bf1b2e00223f7b9b580c6a..587657b9063586aacfb1351ce89e3bf26d964350 100644
 --- a/src/java.desktop/unix/native/common/awt/fontpath.c
 +++ b/src/java.desktop/unix/native/common/awt/fontpath.c
 @@ -23,7 +23,7 @@
@@ -183,7 +183,7 @@ index df35e78e6e1..587657b9063 100644
  #endif /* __linux__ */
  #include <stdio.h>
 diff --git a/src/java.desktop/unix/native/common/awt/utility/rect.h b/src/java.desktop/unix/native/common/awt/utility/rect.h
-index ceea38f4349..eeb29fc1126 100644
+index ceea38f4349a77159d88416478edb4cf09b27c40..eeb29fc11268b25df765c8c2b408f2ff8dbd8938 100644
 --- a/src/java.desktop/unix/native/common/awt/utility/rect.h
 +++ b/src/java.desktop/unix/native/common/awt/utility/rect.h
 @@ -28,7 +28,7 @@
@@ -196,7 +196,7 @@ index ceea38f4349..eeb29fc1126 100644
  typedef XRectangle RECT_T;
  #else
 diff --git a/src/java.desktop/unix/native/libawt/awt/awt_Mlib.c b/src/java.desktop/unix/native/libawt/awt/awt_Mlib.c
-index f87b51bb46a..5c6f9dffe82 100644
+index f87b51bb46a004e0f963059528c6977155bff2c1..5c6f9dffe827617d0a943742be5c4674f8ff2f9c 100644
 --- a/src/java.desktop/unix/native/libawt/awt/awt_Mlib.c
 +++ b/src/java.desktop/unix/native/libawt/awt/awt_Mlib.c
 @@ -178,6 +178,9 @@ mlib_stop_timer awt_setMlibStopTimer() {
@@ -232,6 +232,3 @@ index f87b51bb46a..5c6f9dffe82 100644
      setitimer(ITIMER_PROF, &interval, 0);
 +#endif
  }
--- 
-2.53.0
-

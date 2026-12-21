@@ -1,14 +1,14 @@
-From ad0b1234faa22406fb2549501c36c3db586fcfad Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Undefine <undefine@undefine.pl>
 Date: Sat, 19 Dec 2026 22:35:28 +0100
-Subject: [PATCH 13/14] nonbsd native
+Subject: [PATCH] nonbsd native
 
 ---
  src/hotspot/os/posix/os_posix.cpp | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/src/hotspot/os/posix/os_posix.cpp b/src/hotspot/os/posix/os_posix.cpp
-index cab61d52dc4..4429cf5cab1 100644
+index cab61d52dc499e604d7b4eeb2f8b3cd7159ad81d..4429cf5cab17d88767bdf8c1189e4fca4cb03586 100644
 --- a/src/hotspot/os/posix/os_posix.cpp
 +++ b/src/hotspot/os/posix/os_posix.cpp
 @@ -1223,7 +1223,7 @@ bool os::Posix::handle_stack_overflow(JavaThread* thread, address addr, address
@@ -20,6 +20,3 @@ index cab61d52dc4..4429cf5cab1 100644
      // bsd and aix don't have this
  
      // Accessing stack address below sp may cause SEGV if current
--- 
-2.53.0
-

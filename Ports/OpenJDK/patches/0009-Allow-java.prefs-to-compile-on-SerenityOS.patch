@@ -1,14 +1,14 @@
-From c3fcb5a221790955588c51d89a99cc47733507cc Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Undefine <undefine@undefine.pl>
 Date: Sat, 19 Dec 2026 22:26:39 +0100
-Subject: [PATCH 09/14] Allow java.prefs to compile on SerenityOS
+Subject: [PATCH] Allow java.prefs to compile on SerenityOS
 
 ---
  src/java.prefs/unix/native/libprefs/FileSystemPreferences.c | 6 +++---
  1 file changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/src/java.prefs/unix/native/libprefs/FileSystemPreferences.c b/src/java.prefs/unix/native/libprefs/FileSystemPreferences.c
-index 9276f597031..a6f5e02b3e7 100644
+index 9276f597031a705015c6fc88adb3163b0d920397..a6f5e02b3e7622b5c202a4465b2cbfbec43a014a 100644
 --- a/src/java.prefs/unix/native/libprefs/FileSystemPreferences.c
 +++ b/src/java.prefs/unix/native/libprefs/FileSystemPreferences.c
 @@ -55,7 +55,7 @@ Java_java_util_prefs_FileSystemPreferences_chmod(JNIEnv *env,
@@ -38,6 +38,3 @@ index 9276f597031..a6f5e02b3e7 100644
      rc = fcntl(fd, F_SETLK, &fl);
  #else
      rc = fcntl(fd, F_SETLK64, &fl);
--- 
-2.53.0
-

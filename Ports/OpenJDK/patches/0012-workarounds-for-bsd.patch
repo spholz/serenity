@@ -1,14 +1,14 @@
-From b7dd50bfc869e84e9e3958a0c3601555e2c2b8e8 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Undefine <undefine@undefine.pl>
 Date: Sat, 19 Dec 2026 22:35:09 +0100
-Subject: [PATCH 12/14] workarounds for bsd
+Subject: [PATCH] workarounds for bsd
 
 ---
  src/hotspot/os/bsd/os_bsd.cpp | 8 ++++----
  1 file changed, 4 insertions(+), 4 deletions(-)
 
 diff --git a/src/hotspot/os/bsd/os_bsd.cpp b/src/hotspot/os/bsd/os_bsd.cpp
-index 512d93e0088..f2e0378185e 100644
+index 512d93e00881074eb90e066d097222dfc94c5a54..f2e0378185e03068153d26063cf9b0e40c5834d0 100644
 --- a/src/hotspot/os/bsd/os_bsd.cpp
 +++ b/src/hotspot/os/bsd/os_bsd.cpp
 @@ -1687,10 +1687,6 @@ bool os::pd_commit_memory(char* addr, size_t size, bool exec) {
@@ -34,6 +34,3 @@ index 512d93e0088..f2e0378185e 100644
          status = setrlimit(RLIMIT_NOFILE, &nbr_files);
        }
        if (status != 0) {
--- 
-2.53.0
-

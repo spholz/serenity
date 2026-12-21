@@ -1,14 +1,14 @@
-From a92d71c11b2144af051929ff4440ea76ae3f51d3 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Andrew Kaster <andrewdkaster@gmail.com>
 Date: Sun, 12 Jun 2022 23:13:56 -0600
-Subject: [PATCH 02/14] make: Build with c++26 when targeting serenity
+Subject: [PATCH] make: Build with c++26 when targeting serenity
 
 ---
  make/autoconf/flags-cflags.m4 | 8 ++++++--
  1 file changed, 6 insertions(+), 2 deletions(-)
 
 diff --git a/make/autoconf/flags-cflags.m4 b/make/autoconf/flags-cflags.m4
-index 84022e9f020..9fe13a19da6 100644
+index 84022e9f02088f0e5b8df32aabeb742f6efd70c9..9fe13a19da65bcb911764dd76afac475d62d882a 100644
 --- a/make/autoconf/flags-cflags.m4
 +++ b/make/autoconf/flags-cflags.m4
 @@ -195,7 +195,8 @@ AC_DEFUN([FLAGS_SETUP_WARNINGS],
@@ -40,6 +40,3 @@ index 84022e9f020..9fe13a19da6 100644
    TOOLCHAIN_CFLAGS_JDK_CXXONLY="$TOOLCHAIN_CFLAGS_JDK_CXXONLY $LANGSTD_CXXFLAGS"
    TOOLCHAIN_CFLAGS_JVM="$TOOLCHAIN_CFLAGS_JVM $LANGSTD_CXXFLAGS"
    ADLC_LANGSTD_CXXFLAGS="$LANGSTD_CXXFLAGS"
--- 
-2.53.0
-
