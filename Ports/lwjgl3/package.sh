@@ -62,10 +62,21 @@ configopts=(
     '-Djava-only.binding.openal=true'
     '-Djava-only.binding.stb=true'
     '-Djava-only.binding.core=true'
-    "-Djni.headers=$HOME/Coding/serenity/Build/x86_64/Root/usr/local/lib/jvm/openjdk-17/jdk/include"
+    "-Djni.headers=${SERENITY_INSTALL_ROOT}/usr/local/lib/jvm/openjdk-17/jdk/include"
     "-Dserenity.cc=${CC}"
     "-Dserenity.strip=${STRIP}"
 )
+
+if [ "${SERENITY_ARCH}" = "aarch64" ]; then
+    export LWJGL_BUILD_ARCH=arm64
+elif [ "${SERENITY_ARCH}" = "riscv64" ]; then
+    export LWJGL_BUILD_ARCH=riscv64
+elif [ "${SERENITY_ARCH}" = "x86_64" ]; then
+    export LWJGL_BUILD_ARCH=x64
+else
+    echo "error: Unknown SERENITY_ARCH: '${SERENITY_ARCH}'"
+    exit 1
+fi
 
 build() {
     run ant init compile-templates generate compile compile-native release "${configopts[@]}"
@@ -76,6 +87,6 @@ install() {
     run sh -c "cp bin/RELEASE/*/*.jar ${SERENITY_INSTALL_ROOT}/usr/local/share/lwjgl/jar"
 
     run mkdir -p "${SERENITY_INSTALL_ROOT}/usr/local/share/lwjgl/native"
-    run sh -c "cp bin/libs/native/serenity/x64/org/lwjgl/*.so ${SERENITY_INSTALL_ROOT}/usr/local/share/lwjgl/native"
-    run sh -c "cp bin/libs/native/serenity/x64/org/lwjgl/*/*.so ${SERENITY_INSTALL_ROOT}/usr/local/share/lwjgl/native"
+    run sh -c "cp bin/libs/native/serenity/${LWJGL_BUILD_ARCH}/org/lwjgl/*.so ${SERENITY_INSTALL_ROOT}/usr/local/share/lwjgl/native"
+    run sh -c "cp bin/libs/native/serenity/${LWJGL_BUILD_ARCH}/org/lwjgl/*/*.so ${SERENITY_INSTALL_ROOT}/usr/local/share/lwjgl/native"
 }
