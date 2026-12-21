@@ -38,6 +38,7 @@ configure() {
         BUILD_STRIP=${HOST_STRIP} \
         --openjdk-target=${SERENITY_ARCH}-serenity \
         --with-sysroot=${SERENITY_INSTALL_ROOT} \
+        --enable-ccache \
         --with-jvm-variants=server \
         --enable-headless-only \
         --with-debug-level=fastdebug \
