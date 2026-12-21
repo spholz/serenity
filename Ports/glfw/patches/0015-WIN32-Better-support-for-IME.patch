@@ -1,4 +1,4 @@
-From c923d1be92aa50b9480a9651ba06ea4d4f2f8556 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: xfangfang <2553041586@qq.com>
 Date: Tue, 2 Jul 2024 02:57:11 +0800
 Subject: [PATCH] WIN32: Better support for IME
@@ -10,7 +10,7 @@ Subject: [PATCH] WIN32: Better support for IME
  3 files changed, 9 insertions(+), 1 deletion(-)
 
 diff --git a/src/win32_init.c b/src/win32_init.c
-index 546905ad7a..b809cfe214 100644
+index 546905ad7ab59b9513bd4e0c6dada61f7100c862..b809cfe214681ceea9757ce437c307c6e00ded50 100755
 --- a/src/win32_init.c
 +++ b/src/win32_init.c
 @@ -182,6 +182,8 @@ static GLFWbool loadLibraries(void)
@@ -23,7 +23,7 @@ index 546905ad7a..b809cfe214 100644
              _glfwPlatformGetModuleSymbol(_glfw.win32.imm32.instance, "ImmSetCandidateWindow");
          _glfw.win32.imm32.ImmSetOpenStatus_ = (PFN_ImmSetOpenStatus)
 diff --git a/src/win32_platform.h b/src/win32_platform.h
-index 2faad17ef0..4df8442f0f 100644
+index 2faad17ef0ec5dd4bf78853e06b7abb3262fc29f..4df8442f0f2abd12a671d6cbb7ad3fa02cd2bb5f 100755
 --- a/src/win32_platform.h
 +++ b/src/win32_platform.h
 @@ -268,6 +268,7 @@ typedef UINT (WINAPI * PFN_ImmGetDescriptionW)(HKL,LPWSTR,UINT);
@@ -51,10 +51,10 @@ index 2faad17ef0..4df8442f0f 100644
          PFN_ImmSetOpenStatus            ImmSetOpenStatus_;
      } imm32;
 diff --git a/src/win32_window.c b/src/win32_window.c
-index 1104644ce6..55b9185f4b 100644
+index 7237c0f9a7e4d15d9300e4624651f4844bbd0a6f..8fe5be41e8d84e297e7e2be6ab5d8a62061c1f9a 100755
 --- a/src/win32_window.c
 +++ b/src/win32_window.c
-@@ -2854,8 +2854,11 @@ void _glfwUpdatePreeditCursorRectangleWin32(_GLFWwindow* window)
+@@ -2855,8 +2855,11 @@ void _glfwUpdatePreeditCursorRectangleWin32(_GLFWwindow* window)
      int y = preedit->cursorPosY;
      int w = preedit->cursorWidth;
      int h = preedit->cursorHeight;

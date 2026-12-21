@@ -1,4 +1,4 @@
-From a1ca6f0bc098d1b5123eb3b0055757b49c261723 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Takuro Ashie <ashie@clear-code.com>
 Date: Sun, 21 Jun 2026 18:33:50 +0900
 Subject: [PATCH] Add text input focus toggle to input_text test
@@ -13,7 +13,7 @@ Focus Out after the toggle is used.
  1 file changed, 39 insertions(+), 2 deletions(-)
 
 diff --git a/tests/input_text.c b/tests/input_text.c
-index cc006f2532..a315db28cf 100644
+index cc006f2532ee0ba6c0b3adf512822c84263ed86c..a315db28cf1f95a75dfc93d4fb97291d76644884 100644
 --- a/tests/input_text.c
 +++ b/tests/input_text.c
 @@ -112,6 +112,14 @@ static int fontNum = 0;

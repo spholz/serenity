@@ -1,4 +1,4 @@
-From a8e21e28da2c336052f4c99e82c621d985c35d02 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Daijiro Fukuda <fukuda@clear-code.com>
 Date: Tue, 22 Nov 2022 11:04:21 +0900
 Subject: [PATCH] Apply shibukawa's fix of GLFW for Windows
@@ -23,7 +23,7 @@ Co-authored-by: Takuro Ashie <ashie@clear-code.com>
  6 files changed, 361 insertions(+), 6 deletions(-)
 
 diff --git a/include/GLFW/glfw3.h b/include/GLFW/glfw3.h
-index 16689a945d..4ea05213ee 100644
+index dec5700245c1f47853f9731145d851f156928758..15485025396538d12d57b37a8953d45eca32b775 100755
 --- a/include/GLFW/glfw3.h
 +++ b/include/GLFW/glfw3.h
 @@ -1155,6 +1155,7 @@ extern "C" {
@@ -239,7 +239,7 @@ index 16689a945d..4ea05213ee 100644
   *
   *  This function sets the mouse button callback of the specified window, which
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 24f099fec5..6aa38ad377 100644
+index 24f099fec5b0e36150a880da0ba7fa7cf5d1c4f7..6aa38ad377734e1bfed432ef19778dcae270e52b 100755
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
 @@ -140,6 +140,7 @@ target_link_libraries(glfw PRIVATE Threads::Threads)
@@ -251,7 +251,7 @@ index 24f099fec5..6aa38ad377 100644
  
  if (GLFW_BUILD_COCOA)
 diff --git a/src/input.c b/src/input.c
-index b68ddef4d2..707f263426 100644
+index b68ddef4d2e289ff94316fb4e390b179ad5d821e..707f2634265634b7aa65254fdd9333dbb078f7cd 100755
 --- a/src/input.c
 +++ b/src/input.c
 @@ -328,6 +328,20 @@ void _glfwInputChar(_GLFWwindow* window, uint32_t codepoint, int mods, GLFWbool
@@ -352,7 +352,7 @@ index b68ddef4d2..707f263426 100644
                                                        GLFWmousebuttonfun cbfun)
  {
 diff --git a/src/internal.h b/src/internal.h
-index fc3ceda597..e40557973c 100644
+index fc3ceda5970769378ca6b0c73b29dce972ecfd57..e40557973ce17ed8d8ea9c4f5d4c079c6492a652 100755
 --- a/src/internal.h
 +++ b/src/internal.h
 @@ -562,6 +562,15 @@ struct _GLFWwindow
@@ -400,7 +400,7 @@ index fc3ceda597..e40557973c 100644
  //////////////////////////////////////////////////////////////////////////
  //////                       GLFW internal API                      //////
 diff --git a/src/win32_window.c b/src/win32_window.c
-index 6427a673e0..98b4d1ecf7 100644
+index 8f83a9a082298485c82986f21ab676258b0a5cd1..06c0244a09a8c7933d7afd2b60d64cdbd8981bc9 100755
 --- a/src/win32_window.c
 +++ b/src/win32_window.c
 @@ -35,6 +35,7 @@
@@ -427,7 +427,7 @@ index 6427a673e0..98b4d1ecf7 100644
  // Window procedure for user-created windows
  //
  static LRESULT CALLBACK windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
-@@ -797,6 +807,93 @@ static LRESULT CALLBACK windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
+@@ -798,6 +808,93 @@ static LRESULT CALLBACK windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
              break;
          }
  
@@ -521,7 +521,7 @@ index 6427a673e0..98b4d1ecf7 100644
          case WM_LBUTTONDOWN:
          case WM_RBUTTONDOWN:
          case WM_MBUTTONDOWN:
-@@ -2562,6 +2659,31 @@ VkResult _glfwCreateWindowSurfaceWin32(VkInstance instance,
+@@ -2563,6 +2660,31 @@ VkResult _glfwCreateWindowSurfaceWin32(VkInstance instance,
      return err;
  }
  
@@ -554,7 +554,7 @@ index 6427a673e0..98b4d1ecf7 100644
  {
      _GLFW_REQUIRE_INIT_OR_RETURN(NULL);
 diff --git a/src/window.c b/src/window.c
-index 5f92e97f93..36f1662932 100644
+index 5f92e97f9357fa14109a95ff0a535cec5e08bdea..36f16629329c076c4579d0d784b69840facb959b 100755
 --- a/src/window.c
 +++ b/src/window.c
 @@ -494,6 +494,11 @@ GLFWAPI void glfwDestroyWindow(GLFWwindow* handle)

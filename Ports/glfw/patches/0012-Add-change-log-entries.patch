@@ -1,4 +1,4 @@
-From f42598e2a126c51c245905a971fabda33103985b Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Daijiro Fukuda <fukuda@clear-code.com>
 Date: Mon, 10 Apr 2023 11:03:18 +0900
 Subject: [PATCH] Add change log entries
@@ -8,10 +8,10 @@ Subject: [PATCH] Add change log entries
  1 file changed, 15 insertions(+)
 
 diff --git a/README.md b/README.md
-index ed18b9507a..be6f665eaa 100644
+index c37d1deb536524a893a2bcf3431433928775fdbf..a1c6fcd47b0fe3de7d39d05ee5c310552772bfb7 100755
 --- a/README.md
 +++ b/README.md
-@@ -171,6 +171,21 @@ information on what to include when reporting a bug.
+@@ -179,6 +179,21 @@ None.
   - [Null] Added EGL context creation on Mesa via `EGL_MESA_platform_surfaceless`
   - [EGL] Allowed native access on Wayland with `GLFW_CONTEXT_CREATION_API` set to
     `GLFW_NATIVE_CONTEXT_API` (#2518)

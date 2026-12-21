@@ -1,4 +1,4 @@
-From b30a503e4efbd5e37fcfbb8ca578f473dafbc631 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Takuro Ashie <ashie@clear-code.com>
 Date: Sun, 21 Jun 2026 16:29:05 +0900
 Subject: [PATCH] Win32: Implement text input focus with IMM
@@ -22,7 +22,7 @@ uses the latest location.
  3 files changed, 99 insertions(+), 8 deletions(-)
 
 diff --git a/src/win32_init.c b/src/win32_init.c
-index 3598aa3db0..248ace6b53 100644
+index 3598aa3db09cd9fec2840ece3d77c1e1fbd7f72d..248ace6b539e1d6f26d4b2c89ed5561f281d9f24 100755
 --- a/src/win32_init.c
 +++ b/src/win32_init.c
 @@ -172,6 +172,8 @@ static GLFWbool loadLibraries(void)
@@ -35,7 +35,7 @@ index 3598aa3db0..248ace6b53 100644
              _glfwPlatformGetModuleSymbol(_glfw.win32.imm32.instance, "ImmGetConversionStatus");
          _glfw.win32.imm32.ImmGetDescriptionW_ = (PFN_ImmGetDescriptionW)
 diff --git a/src/win32_platform.h b/src/win32_platform.h
-index c1e8abc32d..3c92278eac 100644
+index c1e8abc32d9be0e22b4bb853b93eb8916e7d305a..3c92278eac1bfbca174d2d1e3ed6258f7ab3aebf 100755
 --- a/src/win32_platform.h
 +++ b/src/win32_platform.h
 @@ -263,6 +263,7 @@ typedef LONG (WINAPI * PFN_RtlVerifyVersionInfo)(OSVERSIONINFOEXW*,ULONG,ULONGLO
@@ -71,7 +71,7 @@ index c1e8abc32d..3c92278eac 100644
          PFN_ImmGetDescriptionW          ImmGetDescriptionW_;
          PFN_ImmGetOpenStatus            ImmGetOpenStatus_;
 diff --git a/src/win32_window.c b/src/win32_window.c
-index 284f882959..c9ea008781 100644
+index 8a41c9771fe9a31e122ef86281f529b402d0147d..db5bfd00d5eef9d994789f8707f10a7197824dbc 100755
 --- a/src/win32_window.c
 +++ b/src/win32_window.c
 @@ -834,6 +834,11 @@ static void clearImmPreedit(_GLFWwindow* window)
@@ -96,7 +96,7 @@ index 284f882959..c9ea008781 100644
              // To draw preedit text by an application side
              if (lParam & ISC_SHOWUICOMPOSITIONWINDOW)
                  lParam &= ~ISC_SHOWUICOMPOSITIONWINDOW;
-@@ -1145,6 +1153,9 @@ static LRESULT CALLBACK windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
+@@ -1146,6 +1154,9 @@ static LRESULT CALLBACK windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
  
          case WM_IME_COMPOSITION:
          {
@@ -106,7 +106,7 @@ index 284f882959..c9ea008781 100644
              if (lParam & (GCS_RESULTSTR | GCS_COMPSTR))
              {
                  if (lParam & GCS_RESULTSTR)
-@@ -1158,6 +1169,9 @@ static LRESULT CALLBACK windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
+@@ -1159,6 +1170,9 @@ static LRESULT CALLBACK windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
  
          case WM_IME_ENDCOMPOSITION:
          {
@@ -116,7 +116,7 @@ index 284f882959..c9ea008781 100644
              clearImmPreedit(window);
              // Usually clearing candidates in IMN_CLOSECANDIDATE is sufficient.
              // However, some IME need it here, e.g. Google Japanese Input.
-@@ -1167,6 +1181,9 @@ static LRESULT CALLBACK windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
+@@ -1168,6 +1182,9 @@ static LRESULT CALLBACK windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
  
          case WM_IME_NOTIFY:
          {
@@ -126,7 +126,7 @@ index 284f882959..c9ea008781 100644
              switch (wParam)
              {
                  case IMN_SETOPENSTATUS:
-@@ -1954,6 +1971,9 @@ void _glfwDestroyWindowWin32(_GLFWwindow* window)
+@@ -1955,6 +1972,9 @@ void _glfwDestroyWindowWin32(_GLFWwindow* window)
  
      if (window->win32.handle)
      {
@@ -136,7 +136,7 @@ index 284f882959..c9ea008781 100644
          RemovePropW(window->win32.handle, L"GLFW");
          DestroyWindow(window->win32.handle);
          window->win32.handle = NULL;
-@@ -2856,6 +2876,9 @@ void _glfwUpdatePreeditCursorRectangleWin32(_GLFWwindow* window)
+@@ -2857,6 +2877,9 @@ void _glfwUpdatePreeditCursorRectangleWin32(_GLFWwindow* window)
      int h = preedit->cursorHeight;
  
      COMPOSITIONFORM areaRect = { CFS_RECT, { x, y }, { x, y, x + w, y + h } };
@@ -146,7 +146,7 @@ index 284f882959..c9ea008781 100644
      ImmSetCompositionWindow(hIMC, &areaRect);
  
      CANDIDATEFORM excludeRect = { 0, CFS_EXCLUDE, { x, y }, { x, y, x + w, y + h } };
-@@ -2868,29 +2891,91 @@ void _glfwResetPreeditTextWin32(_GLFWwindow* window)
+@@ -2869,29 +2892,91 @@ void _glfwResetPreeditTextWin32(_GLFWwindow* window)
  {
      HWND hWnd = window->win32.handle;
      HIMC hIMC = ImmGetContext(hWnd);

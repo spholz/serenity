@@ -1,4 +1,4 @@
-From b6deacdc67016750692e28318d9863df3c742566 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Daijiro Fukuda <fukuda@clear-code.com>
 Date: Tue, 22 Nov 2022 13:51:20 +0900
 Subject: [PATCH] Apply shibukawa's fix of GLFW for X11
@@ -19,7 +19,7 @@ Co-authored-by: Takuro Ashie <ashie@clear-code.com>
  2 files changed, 251 insertions(+), 10 deletions(-)
 
 diff --git a/src/x11_platform.h b/src/x11_platform.h
-index 1cd9961000..5c66b80768 100644
+index 1cd9961000cab11df168d1b3f04d7b8f5ce6f43f..5c66b8076831925b3107c496ecfd3dd2bdcd9715 100755
 --- a/src/x11_platform.h
 +++ b/src/x11_platform.h
 @@ -545,6 +545,17 @@ typedef struct _GLFWwindowX11
@@ -41,7 +41,7 @@ index 1cd9961000..5c66b80768 100644
  
  // X11-specific global data
 diff --git a/src/x11_window.c b/src/x11_window.c
-index dde6eb7814..e2357e0798 100644
+index dde6eb7814b895be6d52e0f6e99c1acf8c5ea51a..e2357e079808648744712de6e09d511f3812ccf8 100755
 --- a/src/x11_window.c
 +++ b/src/x11_window.c
 @@ -553,12 +553,197 @@ static void enableCursor(_GLFWwindow* window)
@@ -60,7 +60,9 @@ index dde6eb7814..e2357e0798 100644
 +
 +// Update cursor position to decide candidate window
 +static void _ximChangeCursorPosition(XIC xic, _GLFWwindow* window)
-+{
+ {
+-    _GLFWwindow* window = (_GLFWwindow*) clientData;
+-    window->x11.ic = NULL;
 +    XVaNestedList preedit_attr;
 +    XPoint        spot;
 +
@@ -187,9 +189,7 @@ index dde6eb7814..e2357e0798 100644
 +
 +// IME Caret callback (do nothing)
 +static void _ximPreeditCaretCallback(XIC xic, XPointer clientData, XPointer callData)
- {
--    _GLFWwindow* window = (_GLFWwindow*) clientData;
--    window->x11.ic = NULL;
++{
 +}
 +
 +static void _ximStatusStartCallback(XIC xic, XPointer clientData, XPointer callData)

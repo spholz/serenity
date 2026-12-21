@@ -1,4 +1,4 @@
-From 934a37bf1f9b68f39573bbf5160eef73c7af442a Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Takuro Ashie <ashie@clear-code.com>
 Date: Sun, 21 Jun 2026 16:29:59 +0900
 Subject: [PATCH] Cocoa: Bypass text input system when unfocused
@@ -21,10 +21,10 @@ This builds on the Cocoa input method work from clear-code/glfw#7.
  2 files changed, 11 insertions(+), 2 deletions(-)
 
 diff --git a/CONTRIBUTORS.md b/CONTRIBUTORS.md
-index 96369cf28e..21f545f6ac 100644
+index e5fcf416f88e8495a147b02dbb64f9836abc6419..1b494c0ad916528dd98745469b127ee7da9e3cba 100755
 --- a/CONTRIBUTORS.md
 +++ b/CONTRIBUTORS.md
-@@ -88,6 +88,7 @@ video tutorials.
+@@ -89,6 +89,7 @@ video tutorials.
   - GeO4d
   - Marcus Geelnard
   - Gegy
@@ -33,10 +33,10 @@ index 96369cf28e..21f545f6ac 100644
   - Charles Giessen
   - Ryan C. Gordon
 diff --git a/src/cocoa_window.m b/src/cocoa_window.m
-index c09b63e7ce..81b3549530 100644
+index c09b63e7ce9e93418a1abe7fa36cfa03d4913724..81b3549530b9de151deb4368d657d557cbeaef8d 100755
 --- a/src/cocoa_window.m
 +++ b/src/cocoa_window.m
-@@ -573,7 +573,14 @@ - (void)keyDown:(NSEvent *)event
+@@ -573,7 +573,14 @@ static const NSRange kEmptyRange = { NSNotFound, 0 };
      if (![self hasMarkedText])
          _glfwInputKey(window, key, [event keyCode], GLFW_PRESS, mods);
  

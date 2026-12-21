@@ -1,4 +1,4 @@
-From a3e006b4535b1059abeab34c7be22a17f0389355 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Takuro Ashie <ashie@clear-code.com>
 Date: Tue, 21 May 2024 22:48:18 +0900
 Subject: [PATCH] Don't link Fontconfig
@@ -10,7 +10,7 @@ Load it dynamically instead.
  2 files changed, 72 insertions(+), 15 deletions(-)
 
 diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
-index f28a53b67b..7fa4c402e6 100644
+index f28a53b67be6d398830714eb37581fbeb83ee282..7fa4c402e685d39c68a5c9ebd125e6ef939578a4 100755
 --- a/tests/CMakeLists.txt
 +++ b/tests/CMakeLists.txt
 @@ -50,11 +50,7 @@ if (RT_LIBRARY)
@@ -27,7 +27,7 @@ index f28a53b67b..7fa4c402e6 100644
  
  set(GUI_ONLY_BINARIES empty gamma icon input_text inputlag joysticks tearing
 diff --git a/tests/input_text.c b/tests/input_text.c
-index b2030f8011..cc006f2532 100644
+index b2030f8011a7e85f67a48d122a4dacb9e95dd109..cc006f2532ee0ba6c0b3adf512822c84263ed86c 100644
 --- a/tests/input_text.c
 +++ b/tests/input_text.c
 @@ -85,10 +85,6 @@

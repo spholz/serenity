@@ -1,4 +1,4 @@
-From e9aa24f1d494f95426fa217b853c0b96b2c013f1 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Takuro Ashie <ashie@clear-code.com>
 Date: Sun, 21 Jun 2026 16:24:32 +0900
 Subject: [PATCH] Add text input focus API plumbing
@@ -36,7 +36,7 @@ platform behavior yet.
  19 files changed, 141 insertions(+)
 
 diff --git a/docs/input.md b/docs/input.md
-index a502ffa9f6..8994e2c39c 100644
+index a502ffa9f6eae2f8f0dbe8753420ab2881a1448a..8994e2c39c5934d88480dd6db2b44ba6d343b425 100755
 --- a/docs/input.md
 +++ b/docs/input.md
 @@ -276,6 +276,47 @@ In this case, the preedit callback also works on X11.  However, on-the-spot styl
@@ -105,7 +105,7 @@ index a502ffa9f6..8994e2c39c 100644
  
  @code
 diff --git a/include/GLFW/glfw3.h b/include/GLFW/glfw3.h
-index cb75ad99cd..06ba3dde4b 100644
+index a1450e54afc8811186dc3370561371427c117133..abc1c8cf02908b5d531c683da42e0603fd365572 100755
 --- a/include/GLFW/glfw3.h
 +++ b/include/GLFW/glfw3.h
 @@ -5310,6 +5310,43 @@ GLFWAPI void glfwSetPreeditCursorRectangle(GLFWwindow* window, int x, int y, int
@@ -153,7 +153,7 @@ index cb75ad99cd..06ba3dde4b 100644
   *
   *  This function returns the text and the text-count of the preedit candidate.
 diff --git a/src/cocoa_init.m b/src/cocoa_init.m
-index c982027047..f8423fe6cd 100644
+index c982027047054077d892e9e0f6c5e880df3bd4e4..f8423fe6cd9c8aedb2d7973590f10153727b5c42 100755
 --- a/src/cocoa_init.m
 +++ b/src/cocoa_init.m
 @@ -536,6 +536,7 @@ GLFWbool _glfwConnectCocoa(int platformID, _GLFWplatform* platform)
@@ -165,7 +165,7 @@ index c982027047..f8423fe6cd 100644
          .getIMEStatus = _glfwGetIMEStatusCocoa,
          .initJoysticks = _glfwInitJoysticksCocoa,
 diff --git a/src/cocoa_platform.h b/src/cocoa_platform.h
-index fff4178b15..0a1625b7a7 100644
+index fff4178b1503d919c17d375c3e6557fe248101ef..0a1625b7a797727a85501370bf12836b41ed6f01 100755
 --- a/src/cocoa_platform.h
 +++ b/src/cocoa_platform.h
 @@ -300,6 +300,7 @@ const char* _glfwGetClipboardStringCocoa(void);
@@ -177,7 +177,7 @@ index fff4178b15..0a1625b7a7 100644
  int _glfwGetIMEStatusCocoa(_GLFWwindow* window);
  
 diff --git a/src/cocoa_window.m b/src/cocoa_window.m
-index d894b4a4e9..c09b63e7ce 100644
+index d894b4a4e9d19422de31d5cc0a37f4c19ba5a31b..c09b63e7ce9e93418a1abe7fa36cfa03d4913724 100755
 --- a/src/cocoa_window.m
 +++ b/src/cocoa_window.m
 @@ -2037,6 +2037,11 @@ void _glfwResetPreeditTextCocoa(_GLFWwindow* window)
@@ -193,7 +193,7 @@ index d894b4a4e9..c09b63e7ce 100644
  {
      @autoreleasepool {
 diff --git a/src/input.c b/src/input.c
-index 4507f22e97..96fa01c76c 100644
+index 4507f22e97a171e761455b53eb015810a8481c65..96fa01c76cd21db3fe6ce0c008be72413aa358c4 100755
 --- a/src/input.c
 +++ b/src/input.c
 @@ -1040,6 +1040,19 @@ GLFWAPI void glfwResetPreeditText(GLFWwindow* handle)
@@ -217,7 +217,7 @@ index 4507f22e97..96fa01c76c 100644
  {
      _GLFWwindow* window = (_GLFWwindow*) handle;
 diff --git a/src/internal.h b/src/internal.h
-index ca5c280b99..57b43315d7 100644
+index ca5c280b99702ecfdec7549b24f324ef2d74e489..57b43315d750eb1a4ab1e0e3dcb9a46e1cfb0177 100755
 --- a/src/internal.h
 +++ b/src/internal.h
 @@ -592,6 +592,12 @@ struct _GLFWwindow
@@ -242,7 +242,7 @@ index ca5c280b99..57b43315d7 100644
      int  (*getIMEStatus)(_GLFWwindow*);
      GLFWbool (*initJoysticks)(void);
 diff --git a/src/null_init.c b/src/null_init.c
-index 1cf0eccdf5..b0be07b433 100644
+index 1cf0eccdf571fe2ded8f312b25a6492ae70c1403..b0be07b4330e9abd42a8a36e39a375f6c01e4bb6 100755
 --- a/src/null_init.c
 +++ b/src/null_init.c
 @@ -57,6 +57,7 @@ GLFWbool _glfwConnectNull(int platformID, _GLFWplatform* platform)
@@ -254,7 +254,7 @@ index 1cf0eccdf5..b0be07b433 100644
          .getIMEStatus = _glfwGetIMEStatusNull,
          .initJoysticks = _glfwInitJoysticksNull,
 diff --git a/src/null_platform.h b/src/null_platform.h
-index bbd3ee42e4..0516c65331 100644
+index bbd3ee42e43c6dd383f327788d58347f645bb88f..0516c653317af0270c766136f7f21e885f0a7bf5 100755
 --- a/src/null_platform.h
 +++ b/src/null_platform.h
 @@ -272,6 +272,7 @@ int _glfwGetKeyScancodeNull(int key);
@@ -266,7 +266,7 @@ index bbd3ee42e4..0516c65331 100644
  int _glfwGetIMEStatusNull(_GLFWwindow* window);
  
 diff --git a/src/null_window.c b/src/null_window.c
-index efadbe18fa..61cf1e6047 100644
+index efadbe18fac93527d7d5105d48c5440c47c89889..61cf1e604769f6ea87880483d623f598684dbbe3 100755
 --- a/src/null_window.c
 +++ b/src/null_window.c
 @@ -559,6 +559,10 @@ void _glfwResetPreeditTextNull(_GLFWwindow* window)
@@ -281,7 +281,7 @@ index efadbe18fa..61cf1e6047 100644
  {
  }
 diff --git a/src/win32_init.c b/src/win32_init.c
-index b809cfe214..3598aa3db0 100644
+index b809cfe214681ceea9757ce437c307c6e00ded50..3598aa3db09cd9fec2840ece3d77c1e1fbd7f72d 100755
 --- a/src/win32_init.c
 +++ b/src/win32_init.c
 @@ -621,6 +621,7 @@ GLFWbool _glfwConnectWin32(int platformID, _GLFWplatform* platform)
@@ -293,7 +293,7 @@ index b809cfe214..3598aa3db0 100644
          .getIMEStatus = _glfwGetIMEStatusWin32,
          .initJoysticks = _glfwInitJoysticksWin32,
 diff --git a/src/win32_platform.h b/src/win32_platform.h
-index 4df8442f0f..c1e8abc32d 100644
+index 4df8442f0f2abd12a671d6cbb7ad3fa02cd2bb5f..c1e8abc32d9be0e22b4bb853b93eb8916e7d305a 100755
 --- a/src/win32_platform.h
 +++ b/src/win32_platform.h
 @@ -578,6 +578,7 @@ const char* _glfwGetClipboardStringWin32(void);
@@ -305,10 +305,10 @@ index 4df8442f0f..c1e8abc32d 100644
  int _glfwGetIMEStatusWin32(_GLFWwindow* window);
  
 diff --git a/src/win32_window.c b/src/win32_window.c
-index 55b9185f4b..284f882959 100644
+index 8fe5be41e8d84e297e7e2be6ab5d8a62061c1f9a..8a41c9771fe9a31e122ef86281f529b402d0147d 100755
 --- a/src/win32_window.c
 +++ b/src/win32_window.c
-@@ -2872,6 +2872,11 @@ void _glfwResetPreeditTextWin32(_GLFWwindow* window)
+@@ -2873,6 +2873,11 @@ void _glfwResetPreeditTextWin32(_GLFWwindow* window)
      ImmReleaseContext(hWnd, hIMC);
  }
  
@@ -321,7 +321,7 @@ index 55b9185f4b..284f882959 100644
  {
      HWND hWnd = window->win32.handle;
 diff --git a/src/wl_init.c b/src/wl_init.c
-index 3c00b9df38..af506ef257 100644
+index ee857b6fd4d8b4eb42452a830717bc2aeec6fbe7..0499c832c988a817edd94bd26fe0a3b319fcf04f 100755
 --- a/src/wl_init.c
 +++ b/src/wl_init.c
 @@ -468,6 +468,7 @@ GLFWbool _glfwConnectWayland(int platformID, _GLFWplatform* platform)
@@ -333,10 +333,10 @@ index 3c00b9df38..af506ef257 100644
          .getIMEStatus = _glfwGetIMEStatusWayland,
  #if defined(GLFW_BUILD_LINUX_JOYSTICK)
 diff --git a/src/wl_platform.h b/src/wl_platform.h
-index dc4bc5deae..1d381bd3ea 100644
+index a7da6aad7470c2ae27aadcd703caf716ce338a76..4616c12599544805a7e6e0c43ad9da92b0318d8b 100755
 --- a/src/wl_platform.h
 +++ b/src/wl_platform.h
-@@ -718,6 +718,7 @@ const char* _glfwGetClipboardStringWayland(void);
+@@ -720,6 +720,7 @@ const char* _glfwGetClipboardStringWayland(void);
  
  void _glfwUpdatePreeditCursorRectangleWayland(_GLFWwindow* window);
  void _glfwResetPreeditTextWayland(_GLFWwindow* window);
@@ -345,10 +345,10 @@ index dc4bc5deae..1d381bd3ea 100644
  int _glfwGetIMEStatusWayland(_GLFWwindow* window);
  
 diff --git a/src/wl_window.c b/src/wl_window.c
-index d3591d224e..c6912f57b5 100644
+index af167a1bbadb2a483a299a438e53d5c3aee645e4..d8d98d876b6823f5220e95783795ebabe26697cc 100755
 --- a/src/wl_window.c
 +++ b/src/wl_window.c
-@@ -3932,6 +3932,11 @@ void _glfwResetPreeditTextWayland(_GLFWwindow* window)
+@@ -3943,6 +3943,11 @@ void _glfwResetPreeditTextWayland(_GLFWwindow* window)
  {
  }
  
@@ -361,7 +361,7 @@ index d3591d224e..c6912f57b5 100644
  {
  }
 diff --git a/src/x11_init.c b/src/x11_init.c
-index d2f0da0f93..737b911cbe 100644
+index d2f0da0f930f5e1f57d7552059aa788c849bbec9..737b911cbecf6ca74dad15c0b96caea2ca1c216f 100755
 --- a/src/x11_init.c
 +++ b/src/x11_init.c
 @@ -1190,6 +1190,7 @@ GLFWbool _glfwConnectX11(int platformID, _GLFWplatform* platform)
@@ -373,7 +373,7 @@ index d2f0da0f93..737b911cbe 100644
          .getIMEStatus = _glfwGetIMEStatusX11,
  #if defined(GLFW_BUILD_LINUX_JOYSTICK)
 diff --git a/src/x11_platform.h b/src/x11_platform.h
-index 4d6693133d..293b91264d 100644
+index 4d6693133d237cd4dbd09d4b9878c2aca1a0f130..293b91264de575721fad81d5c64fabedc216c7f6 100755
 --- a/src/x11_platform.h
 +++ b/src/x11_platform.h
 @@ -981,6 +981,7 @@ const char* _glfwGetClipboardStringX11(void);
@@ -385,7 +385,7 @@ index 4d6693133d..293b91264d 100644
  int _glfwGetIMEStatusX11(_GLFWwindow* window);
  
 diff --git a/src/x11_window.c b/src/x11_window.c
-index dc6d3e5681..7d074fe338 100644
+index dc6d3e568188b88dc64a635b00aad325cecfcf56..7d074fe3381f5eba3b978c61a4ea96325b4cd8fe 100755
 --- a/src/x11_window.c
 +++ b/src/x11_window.c
 @@ -3429,6 +3429,10 @@ void _glfwSetIMEStatusX11(_GLFWwindow* window, int active)

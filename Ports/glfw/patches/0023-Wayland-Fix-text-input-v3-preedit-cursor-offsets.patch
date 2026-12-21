@@ -1,4 +1,4 @@
-From 9af719e6073a317f2dfa17f6cf0c373619b1ec8c Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Takuro Ashie <ashie@clear-code.com>
 Date: Tue, 14 Jul 2026 18:42:54 +0900
 Subject: [PATCH] Wayland: Fix text input v3 preedit cursor offsets
@@ -18,10 +18,10 @@ matching the v1 path.
  1 file changed, 31 insertions(+), 18 deletions(-)
 
 diff --git a/src/wl_window.c b/src/wl_window.c
-index 129475b479..7a5f9597c8 100644
+index 93540b38688b81c011f8d6e159ceee23c8774c68..b81a08648c775c4794b13fc59de62208d584f957 100755
 --- a/src/wl_window.c
 +++ b/src/wl_window.c
-@@ -2441,6 +2441,25 @@ static void textInputV3Leave(void* data,
+@@ -2452,6 +2452,25 @@ static void textInputV3Leave(void* data,
      textInputV3Reset(window);
  }
  
@@ -47,7 +47,7 @@ index 129475b479..7a5f9597c8 100644
  static void textInputV3PreeditString(void* data,
                                       struct zwp_text_input_v3* textInputV3,
                                       const char* text,
-@@ -2450,7 +2469,7 @@ static void textInputV3PreeditString(void* data,
+@@ -2461,7 +2480,7 @@ static void textInputV3PreeditString(void* data,
      _GLFWwindow* window = (_GLFWwindow*) data;
      _GLFWpreedit* preedit = &window->preedit;
      const char* cur = text;
@@ -56,7 +56,7 @@ index 129475b479..7a5f9597c8 100644
  
      if (textInputFocusDisabled(window))
          return;
-@@ -2460,6 +2479,8 @@ static void textInputV3PreeditString(void* data,
+@@ -2471,6 +2490,8 @@ static void textInputV3PreeditString(void* data,
      preedit->focusedBlockIndex = 0;
      preedit->caretIndex = 0;
  
@@ -65,7 +65,7 @@ index 129475b479..7a5f9597c8 100644
      // Store preedit text
      while (cur && *cur)
      {
-@@ -2467,11 +2488,6 @@ static void textInputV3PreeditString(void* data,
+@@ -2478,11 +2499,6 @@ static void textInputV3PreeditString(void* data,
  
          ++preedit->textCount;
  
@@ -77,7 +77,7 @@ index 129475b479..7a5f9597c8 100644
          if (preedit->textBufferCount < preedit->textCount + 1)
          {
              int bufSize = preedit->textBufferCount;
-@@ -2489,12 +2505,14 @@ static void textInputV3PreeditString(void* data,
+@@ -2500,12 +2516,14 @@ static void textInputV3PreeditString(void* data,
      if (preedit->text)
          preedit->text[preedit->textCount] = 0;
  
@@ -94,7 +94,7 @@ index 129475b479..7a5f9597c8 100644
          int textCount = preedit->textCount;
  
          if (!preedit->blockSizes)
-@@ -2508,16 +2526,9 @@ static void textInputV3PreeditString(void* data,
+@@ -2519,16 +2537,9 @@ static void textInputV3PreeditString(void* data,
              blocks = preedit->blockSizes;
          }
  
@@ -114,7 +114,7 @@ index 129475b479..7a5f9597c8 100644
      }
  }
  
-@@ -2531,6 +2542,8 @@ static void textInputV3CommitString(void* data,
+@@ -2542,6 +2553,8 @@ static void textInputV3CommitString(void* data,
      if (textInputFocusDisabled(window))
          return;
  

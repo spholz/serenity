@@ -1,4 +1,4 @@
-From 065cb103b4966cdc8b20fd1106859df942c57498 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Daijiro Fukuda <fukuda@clear-code.com>
 Date: Tue, 6 Dec 2022 10:33:58 +0900
 Subject: [PATCH] X11: Support IME
@@ -34,11 +34,11 @@ Co-authored-by: Takuro Ashie <ashie@clear-code.com>
  src/internal.h       |   2 +
  src/x11_init.c       |  13 +-
  src/x11_platform.h   |  14 ++
- src/x11_window.c     | 506 +++++++++++++++++++++++++------------------
- 6 files changed, 363 insertions(+), 212 deletions(-)
+ src/x11_window.c     | 504 +++++++++++++++++++++++++------------------
+ 6 files changed, 362 insertions(+), 211 deletions(-)
 
 diff --git a/include/GLFW/glfw3.h b/include/GLFW/glfw3.h
-index 878d8ae2dc..5d309c826a 100644
+index 39f93eae5d12eea5363c3c9e2d9b1e0717614129..be9821370172598f411582329f5a23ae99df4ab9 100755
 --- a/include/GLFW/glfw3.h
 +++ b/include/GLFW/glfw3.h
 @@ -1324,6 +1324,11 @@ extern "C" {
@@ -83,7 +83,7 @@ index 878d8ae2dc..5d309c826a 100644
   *  This function may only be called from the main thread.
   *
 diff --git a/src/init.c b/src/init.c
-index 7cd872c7f0..a2b6be59f8 100644
+index 7cd872c7f0ff82d36fd085ac90e4eea9fa180ca1..a2b6be59f89aa6dc856b86f608709303c8b59633 100755
 --- a/src/init.c
 +++ b/src/init.c
 @@ -61,6 +61,7 @@ static _GLFWinitconfig _glfwInitHints =
@@ -135,7 +135,7 @@ index 7cd872c7f0..a2b6be59f8 100644
              _glfwInitHints.wl.libdecorMode = value;
              return;
 diff --git a/src/internal.h b/src/internal.h
-index 8467aa9b6b..07302632d6 100644
+index 8467aa9b6b8438823cc57c3adac6c6e332705151..07302632d61e86b1784d8c24689d7820dde7f048 100755
 --- a/src/internal.h
 +++ b/src/internal.h
 @@ -386,6 +386,7 @@ struct _GLFWinitconfig
@@ -155,7 +155,7 @@ index 8467aa9b6b..07302632d6 100644
  
  char* _glfw_strdup(const char* source);
 diff --git a/src/x11_init.c b/src/x11_init.c
-index 80e75b946a..d2f0da0f93 100644
+index 80e75b946ad3c3e95918e3fa192983d7d8036427..d2f0da0f930f5e1f57d7552059aa788c849bbec9 100755
 --- a/src/x11_init.c
 +++ b/src/x11_init.c
 @@ -445,9 +445,14 @@ static GLFWbool hasUsableInputMethodStyle(void)
@@ -202,7 +202,7 @@ index 80e75b946a..d2f0da0f93 100644
          _glfwPlatformGetModuleSymbol(_glfw.x11.xlib.handle, "Xutf8LookupString");
      _glfw.x11.xlib.utf8SetWMProperties = (PFN_Xutf8SetWMProperties)
 diff --git a/src/x11_platform.h b/src/x11_platform.h
-index 5c66b80768..4d6693133d 100644
+index 5c66b8076831925b3107c496ecfd3dd2bdcd9715..4d6693133d237cd4dbd09d4b9878c2aca1a0f130 100755
 --- a/src/x11_platform.h
 +++ b/src/x11_platform.h
 @@ -91,6 +91,9 @@
@@ -293,7 +293,7 @@ index 5c66b80768..4d6693133d 100644
          PFN_Xutf8SetWMProperties utf8SetWMProperties;
      } xlib;
 diff --git a/src/x11_window.c b/src/x11_window.c
-index e2357e0798..dc6d3e5681 100644
+index e2357e079808648744712de6e09d511f3812ccf8..dc6d3e568188b88dc64a635b00aad325cecfcf56 100755
 --- a/src/x11_window.c
 +++ b/src/x11_window.c
 @@ -410,29 +410,6 @@ static void updateWindowMode(_GLFWwindow* window)
@@ -369,7 +369,11 @@ index e2357e0798..dc6d3e5681 100644
  
  // IME Draw callback
 -static void _ximPreeditDrawCallback(XIC xic, XPointer clientData, XIMPreeditDrawCallbackStruct *callData)
--{
++// When using the dafault style: STYLE_OVERTHESPOT, this is not used since applications
++// don't need to display preedit texts.
++//
++static void _ximPreeditDrawCallback(XIC xic, XPointer clientData, XIMPreeditDrawCallbackStruct* callData)
+ {
 -    int i, j, length, ctext, rstart, rend;
 -    XIMText* text;
 -    const char* src;
@@ -377,21 +381,15 @@ index e2357e0798..dc6d3e5681 100644
 -    unsigned int* preeditText;
 -    XIMFeedback f;
 -    _GLFWwindow* window = (_GLFWwindow*)clientData;
--
++    _GLFWwindow* window = (_GLFWwindow*) clientData;
++    _GLFWpreedit* preedit = &window->preedit;
+ 
 -    // keep cursor position to reduce API call
 -    int cursorX = window->preeditCursorPosX;
 -    int cursorY = window->preeditCursorPosY;
 -    int cursorHeight = window->preeditCursorHeight;
 -
 -    if (!callData->text) {
-+// When using the dafault style: STYLE_OVERTHESPOT, this is not used since applications
-+// don't need to display preedit texts.
-+//
-+static void _ximPreeditDrawCallback(XIC xic, XPointer clientData, XIMPreeditDrawCallbackStruct* callData)
-+{
-+    _GLFWwindow* window = (_GLFWwindow*) clientData;
-+    _GLFWpreedit* preedit = &window->preedit;
-+
 +    if (!callData->text)
 +    {
          // preedit text is empty
@@ -509,6 +507,20 @@ index e2357e0798..dc6d3e5681 100644
 -                window->preeditAttributeBlocks[1] = length - rend - 1;
 -                window->preeditAttributeBlocks[2] = 0;
 -                _glfwInputPreedit(window, 0);
+-            }
+-        } else if (rend == length -1) {
+-            window->nblocks = 2;
+-            window->preeditAttributeBlocks[0] = rstart;
+-            window->preeditAttributeBlocks[1] = length - rstart;
+-            window->preeditAttributeBlocks[2] = 0;
+-            _glfwInputPreedit(window, 1);
+-        } else {
+-            window->nblocks = 3;
+-            window->preeditAttributeBlocks[0] = rstart;
+-            window->preeditAttributeBlocks[1] = rend - rstart + 1;
+-            window->preeditAttributeBlocks[2] = length - rend - 1;
+-            window->preeditAttributeBlocks[3] = 0;
+-            _glfwInputPreedit(window, 1);
 +
 +        // store block sizes
 +        // TODO: It doesn't care callData->chg_first != 0 case although it's quite rare.
@@ -520,7 +532,11 @@ index e2357e0798..dc6d3e5681 100644
 +            preedit->focusedBlockIndex = 0;
 +            preedit->caretIndex = callData->caret;
 +            _glfwInputPreedit(window);
-+        }
+         }
+-        if ((cursorX != window->preeditCursorPosX)
+-                || (cursorY != window->preeditCursorPosY)
+-                || (cursorHeight != window->preeditCursorHeight)) {
+-            _ximChangeCursorPosition(xic, window);
 +        else if (rstart == 0)
 +        {
 +            if (rend == textLen -1)
@@ -541,25 +557,8 @@ index e2357e0798..dc6d3e5681 100644
 +                preedit->focusedBlockIndex = 0;
 +                preedit->caretIndex = callData->caret;
 +                _glfwInputPreedit(window);
-             }
--        } else if (rend == length -1) {
--            window->nblocks = 2;
--            window->preeditAttributeBlocks[0] = rstart;
--            window->preeditAttributeBlocks[1] = length - rstart;
--            window->preeditAttributeBlocks[2] = 0;
--            _glfwInputPreedit(window, 1);
--        } else {
--            window->nblocks = 3;
--            window->preeditAttributeBlocks[0] = rstart;
--            window->preeditAttributeBlocks[1] = rend - rstart + 1;
--            window->preeditAttributeBlocks[2] = length - rend - 1;
--            window->preeditAttributeBlocks[3] = 0;
--            _glfwInputPreedit(window, 1);
-         }
--        if ((cursorX != window->preeditCursorPosX)
--                || (cursorY != window->preeditCursorPosY)
--                || (cursorHeight != window->preeditCursorHeight)) {
--            _ximChangeCursorPosition(xic, window);
++            }
++        }
 +        else if (rend == textLen - 1)
 +        {
 +            preedit->blockSizesCount = 2;
@@ -712,7 +711,10 @@ index e2357e0798..dc6d3e5681 100644
  {
 -    XVaNestedList preeditList = _createXIMPreeditCallbacks(window);
 -    XVaNestedList statusList = _createXIMStatusCallbacks(window);
--
++    XIMCallback callback;
++    callback.callback = (XIMProc) inputContextDestroyCallback;
++    callback.client_data = (XPointer) window;
+ 
 -    window->x11.ic = XCreateIC(_glfw.x11.im,
 -                               XNInputStyle,
 -                               XIMPreeditCallbacks | XIMStatusCallbacks,
@@ -725,10 +727,7 @@ index e2357e0798..dc6d3e5681 100644
 -                               XNStatusAttributes,
 -                               statusList,
 -                               NULL);
-+    XIMCallback callback;
-+    callback.callback = (XIMProc) inputContextDestroyCallback;
-+    callback.client_data = (XPointer) window;
- 
+-
 -    XFree(preeditList);
 -    XFree(statusList);
      window->x11.imeFocus = GLFW_FALSE;

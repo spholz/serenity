@@ -1,4 +1,4 @@
-From f1070efb181e788187f3c8a5652c029f1ae86d8e Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Yoshiki Shibukawa <yoshiki@shibu.jp>
 Date: Fri, 20 May 2022 18:25:16 +0900
 Subject: [PATCH] Apply shibukawa's document fix
@@ -11,7 +11,7 @@ This fix is from shibukawa's fix:
  1 file changed, 90 insertions(+)
 
 diff --git a/docs/input.md b/docs/input.md
-index 3ef1aebe13..a18e3d75e1 100644
+index 3ef1aebe13303ad27a972288845fa95552726963..a18e3d75e1dc7595b3790f35371fd42cf16ee456 100755
 --- a/docs/input.md
 +++ b/docs/input.md
 @@ -229,6 +229,96 @@ void character_callback(GLFWwindow* window, unsigned int codepoint)

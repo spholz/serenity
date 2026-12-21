@@ -1,4 +1,4 @@
-From 1f532f8f3fb5c2c86304ac4b63528ad79bb9e3f4 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Daijiro Fukuda <fukuda@clear-code.com>
 Date: Thu, 15 Dec 2022 12:01:14 +0900
 Subject: [PATCH] Win32: Support IME
@@ -41,7 +41,7 @@ Co-authored-by: Takuro Ashie <ashie@clear-code.com>
  20 files changed, 619 insertions(+), 204 deletions(-)
 
 diff --git a/include/GLFW/glfw3.h b/include/GLFW/glfw3.h
-index 4ea05213ee..878d8ae2dc 100644
+index 15485025396538d12d57b37a8953d45eca32b775..39f93eae5d12eea5363c3c9e2d9b1e0717614129 100755
 --- a/include/GLFW/glfw3.h
 +++ b/include/GLFW/glfw3.h
 @@ -1950,27 +1950,34 @@ typedef void (* GLFWcharfun)(GLFWwindow* window, unsigned int codepoint);
@@ -140,11 +140,11 @@ index 4ea05213ee..878d8ae2dc 100644
 +GLFWAPI void glfwGetPreeditCursorRectangle(GLFWwindow* window, int* x, int* y, int* w, int* h);
  
 -/*! @brief Notify the text cursor position to window system to decide the candidate window position.
-- *
-- *  This function teach position hint to decide the candidate window. The candidate window
-- *  is a part of IME(Input Method Editor) and show several candidate strings.
 +/*! @brief Sets the area of the preedit text cursor.
   *
+- *  This function teach position hint to decide the candidate window. The candidate window
+- *  is a part of IME(Input Method Editor) and show several candidate strings.
+- *
 - *  Windows sytems decide proper pisition from text cursor geometry.
 - *  You should call this function in preedit callback.
 + *  This area is used to decide the position of the candidate window.
@@ -238,7 +238,7 @@ index 4ea05213ee..878d8ae2dc 100644
   *  This function may only be called from the main thread.
   *
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 6aa38ad377..24f099fec5 100644
+index 6aa38ad377734e1bfed432ef19778dcae270e52b..24f099fec5b0e36150a880da0ba7fa7cf5d1c4f7 100755
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
 @@ -140,7 +140,6 @@ target_link_libraries(glfw PRIVATE Threads::Threads)
@@ -250,7 +250,7 @@ index 6aa38ad377..24f099fec5 100644
  
  if (GLFW_BUILD_COCOA)
 diff --git a/src/cocoa_init.m b/src/cocoa_init.m
-index 95d6289e3e..dd34a896d4 100644
+index 95d6289e3e19093b95120873aad25606ec8673bb..dd34a896d46925bceb50fc5479f55859e4eeb6b3 100755
 --- a/src/cocoa_init.m
 +++ b/src/cocoa_init.m
 @@ -474,6 +474,10 @@ GLFWbool _glfwConnectCocoa(int platformID, _GLFWplatform* platform)
@@ -265,7 +265,7 @@ index 95d6289e3e..dd34a896d4 100644
          .terminateJoysticks = _glfwTerminateJoysticksCocoa,
          .pollJoystick = _glfwPollJoystickCocoa,
 diff --git a/src/cocoa_platform.h b/src/cocoa_platform.h
-index 175372d608..be74da6700 100644
+index 175372d6088df0c174b5382700c8e3f4f599f79a..be74da67006880c60870fd4fc93353e690853485 100755
 --- a/src/cocoa_platform.h
 +++ b/src/cocoa_platform.h
 @@ -268,6 +268,11 @@ void _glfwSetCursorCocoa(_GLFWwindow* window, _GLFWcursor* cursor);
@@ -281,10 +281,10 @@ index 175372d608..be74da6700 100644
  EGLNativeDisplayType _glfwGetEGLNativeDisplayCocoa(void);
  EGLNativeWindowType _glfwGetEGLNativeWindowCocoa(_GLFWwindow* window);
 diff --git a/src/cocoa_window.m b/src/cocoa_window.m
-index 6104980809..e19dae5fef 100644
+index 6104980809dbf6ff2463d352598c3ee315b0b29b..e19dae5fefa722efa80aaa591051ec76784fcd48 100755
 --- a/src/cocoa_window.m
 +++ b/src/cocoa_window.m
-@@ -1909,6 +1909,23 @@ void _glfwSetClipboardStringCocoa(const char* string)
+@@ -1909,6 +1909,23 @@ const char* _glfwGetClipboardStringCocoa(void)
      } // autoreleasepool
  }
  
@@ -309,7 +309,7 @@ index 6104980809..e19dae5fef 100644
  {
      if (_glfw.egl.ANGLE_platform_angle)
 diff --git a/src/input.c b/src/input.c
-index 707f263426..0fc980a181 100644
+index 707f2634265634b7aa65254fdd9333dbb078f7cd..0fc980a1819429a8c3c3ee8d8dce72d5f7009831 100755
 --- a/src/input.c
 +++ b/src/input.c
 @@ -328,16 +328,29 @@ void _glfwInputChar(_GLFWwindow* window, uint32_t codepoint, int mods, GLFWbool
@@ -421,7 +421,7 @@ index 707f263426..0fc980a181 100644
  
  GLFWAPI GLFWkeyfun glfwSetKeyCallback(GLFWwindow* handle, GLFWkeyfun cbfun)
 diff --git a/src/internal.h b/src/internal.h
-index e40557973c..8467aa9b6b 100644
+index e40557973ce17ed8d8ea9c4f5d4c079c6492a652..8467aa9b6b8438823cc57c3adac6c6e332705151 100755
 --- a/src/internal.h
 +++ b/src/internal.h
 @@ -69,6 +69,7 @@ typedef struct _GLFWwndconfig   _GLFWwndconfig;
@@ -505,7 +505,7 @@ index e40557973c..8467aa9b6b 100644
  //////////////////////////////////////////////////////////////////////////
  //////                       GLFW internal API                      //////
 diff --git a/src/null_init.c b/src/null_init.c
-index fd0d9e9698..1cf0eccdf5 100644
+index fd0d9e9698fa0815676df281b9d25d803c6e70fc..1cf0eccdf571fe2ded8f312b25a6492ae70c1403 100755
 --- a/src/null_init.c
 +++ b/src/null_init.c
 @@ -55,6 +55,10 @@ GLFWbool _glfwConnectNull(int platformID, _GLFWplatform* platform)
@@ -520,7 +520,7 @@ index fd0d9e9698..1cf0eccdf5 100644
          .terminateJoysticks = _glfwTerminateJoysticksNull,
          .pollJoystick = _glfwPollJoystickNull,
 diff --git a/src/null_platform.h b/src/null_platform.h
-index dbcb835b83..bbd3ee42e4 100644
+index dbcb835b8347f61cb9d24310e2cead44dc0272ea..bbd3ee42e43c6dd383f327788d58347f645bb88f 100755
 --- a/src/null_platform.h
 +++ b/src/null_platform.h
 @@ -270,6 +270,11 @@ const char* _glfwGetClipboardStringNull(void);
@@ -536,7 +536,7 @@ index dbcb835b83..bbd3ee42e4 100644
  EGLNativeDisplayType _glfwGetEGLNativeDisplayNull(void);
  EGLNativeWindowType _glfwGetEGLNativeWindowNull(_GLFWwindow* window);
 diff --git a/src/null_window.c b/src/null_window.c
-index f0e1dcc9a9..efadbe18fa 100644
+index f0e1dcc9a9a6664fb8716aedd6804374fa277f41..efadbe18fac93527d7d5105d48c5440c47c89889 100755
 --- a/src/null_window.c
 +++ b/src/null_window.c
 @@ -551,6 +551,23 @@ const char* _glfwGetClipboardStringNull(void)
@@ -564,7 +564,7 @@ index f0e1dcc9a9..efadbe18fa 100644
  {
      if (_glfw.egl.EXT_platform_base && _glfw.egl.MESA_platform_surfaceless)
 diff --git a/src/win32_init.c b/src/win32_init.c
-index d526fe8a36..7f1861c61c 100644
+index d526fe8a3667149ea91f50e53c507318e398359c..7f1861c61ce731b54470ae49009af7f1c4dcccf9 100755
 --- a/src/win32_init.c
 +++ b/src/win32_init.c
 @@ -163,6 +163,29 @@ static GLFWbool loadLibraries(void)
@@ -617,7 +617,7 @@ index d526fe8a36..7f1861c61c 100644
      memset(&_glfw.win32, 0, sizeof(_glfw.win32));
  }
 diff --git a/src/win32_platform.h b/src/win32_platform.h
-index 5e9a66054c..2c806e405b 100644
+index 5e9a66054c52d6323209922d42afc1b412f5c7d7..2c806e405b68dedc258f95aa91232670c9ca3893 100755
 --- a/src/win32_platform.h
 +++ b/src/win32_platform.h
 @@ -70,6 +70,7 @@
@@ -688,7 +688,7 @@ index 5e9a66054c..2c806e405b 100644
  EGLNativeDisplayType _glfwGetEGLNativeDisplayWin32(void);
  EGLNativeWindowType _glfwGetEGLNativeWindowWin32(_GLFWwindow* window);
 diff --git a/src/win32_window.c b/src/win32_window.c
-index 98b4d1ecf7..c187baadc2 100644
+index 06c0244a09a8c7933d7afd2b60d64cdbd8981bc9..8a51c98d7d61a72a2c35eeadcab551fbcb7904d9 100755
 --- a/src/win32_window.c
 +++ b/src/win32_window.c
 @@ -35,7 +35,41 @@
@@ -994,7 +994,7 @@ index 98b4d1ecf7..c187baadc2 100644
  
              if (uMsg == WM_SYSCHAR && window->win32.keymenu)
                  break;
-@@ -809,91 +1027,33 @@ static LRESULT CALLBACK windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
+@@ -810,91 +1028,33 @@ static LRESULT CALLBACK windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
  
          case WM_IME_COMPOSITION:
          {
@@ -1105,7 +1105,7 @@ index 98b4d1ecf7..c187baadc2 100644
          case WM_LBUTTONDOWN:
          case WM_RBUTTONDOWN:
          case WM_MBUTTONDOWN:
-@@ -2547,6 +2707,48 @@ const char* _glfwGetClipboardStringWin32(void)
+@@ -2548,6 +2708,48 @@ const char* _glfwGetClipboardStringWin32(void)
      return _glfw.win32.clipboardString;
  }
  
@@ -1154,7 +1154,7 @@ index 98b4d1ecf7..c187baadc2 100644
  EGLenum _glfwGetEGLPlatformWin32(EGLint** attribs)
  {
      if (_glfw.egl.ANGLE_platform_angle)
-@@ -2659,31 +2861,6 @@ VkResult _glfwCreateWindowSurfaceWin32(VkInstance instance,
+@@ -2660,31 +2862,6 @@ VkResult _glfwCreateWindowSurfaceWin32(VkInstance instance,
      return err;
  }
  
@@ -1187,7 +1187,7 @@ index 98b4d1ecf7..c187baadc2 100644
  {
      _GLFW_REQUIRE_INIT_OR_RETURN(NULL);
 diff --git a/src/window.c b/src/window.c
-index 36f1662932..68e0c597f9 100644
+index 36f16629329c076c4579d0d784b69840facb959b..68e0c597f9a67bbcb3f4cd2ea9d28b2e02a8b4b9 100755
 --- a/src/window.c
 +++ b/src/window.c
 @@ -243,6 +243,11 @@ GLFWAPI GLFWwindow* glfwCreateWindow(int width, int height,
@@ -1218,7 +1218,7 @@ index 36f1662932..68e0c597f9 100644
      _glfw_free(window);
  }
 diff --git a/src/wl_init.c b/src/wl_init.c
-index 04af29b86a..f3e8c5a6c2 100644
+index e6da57822883f4867cba744f467d43286a986118..ac22c11a2560213799b2bed941da4ba4d505069d 100755
 --- a/src/wl_init.c
 +++ b/src/wl_init.c
 @@ -442,6 +442,10 @@ GLFWbool _glfwConnectWayland(int platformID, _GLFWplatform* platform)
@@ -1233,10 +1233,10 @@ index 04af29b86a..f3e8c5a6c2 100644
          .initJoysticks = _glfwInitJoysticksLinux,
          .terminateJoysticks = _glfwTerminateJoysticksLinux,
 diff --git a/src/wl_platform.h b/src/wl_platform.h
-index 8164150aaa..de6c8d484f 100644
+index 405ea6334aa472e7e78a9bdbbf7f66ec0cfa5bb3..d6ac368161354f1d5305d0443becb9c8ad6a3b13 100755
 --- a/src/wl_platform.h
 +++ b/src/wl_platform.h
-@@ -707,6 +707,11 @@ void _glfwSetCursorWayland(_GLFWwindow* window, _GLFWcursor* cursor);
+@@ -709,6 +709,11 @@ void _glfwSetCursorWayland(_GLFWwindow* window, _GLFWcursor* cursor);
  void _glfwSetClipboardStringWayland(const char* string);
  const char* _glfwGetClipboardStringWayland(void);
  
@@ -1249,10 +1249,10 @@ index 8164150aaa..de6c8d484f 100644
  EGLNativeDisplayType _glfwGetEGLNativeDisplayWayland(void);
  EGLNativeWindowType _glfwGetEGLNativeWindowWayland(_GLFWwindow* window);
 diff --git a/src/wl_window.c b/src/wl_window.c
-index 468360fe71..88244020be 100644
+index fd8553a56a3391d4831dc7878d7eb6b2d7767aa4..27fff1ba6932f792f93f7421236ea7097130c6dd 100755
 --- a/src/wl_window.c
 +++ b/src/wl_window.c
-@@ -3488,6 +3488,23 @@ const char* _glfwGetClipboardStringWayland(void)
+@@ -3499,6 +3499,23 @@ const char* _glfwGetClipboardStringWayland(void)
      return _glfw.wl.clipboardString;
  }
  
@@ -1277,7 +1277,7 @@ index 468360fe71..88244020be 100644
  {
      if (_glfw.egl.EXT_platform_base && _glfw.egl.EXT_platform_wayland)
 diff --git a/src/x11_init.c b/src/x11_init.c
-index b0acbf7f6c..80e75b946a 100644
+index b0acbf7f6c523d14a2810237a91e0f8cb0fb8104..80e75b946ad3c3e95918e3fa192983d7d8036427 100755
 --- a/src/x11_init.c
 +++ b/src/x11_init.c
 @@ -1183,6 +1183,10 @@ GLFWbool _glfwConnectX11(int platformID, _GLFWplatform* platform)
@@ -1292,7 +1292,7 @@ index b0acbf7f6c..80e75b946a 100644
          .initJoysticks = _glfwInitJoysticksLinux,
          .terminateJoysticks = _glfwTerminateJoysticksLinux,
 diff --git a/src/x11_platform.h b/src/x11_platform.h
-index 64915fca75..1cd9961000 100644
+index 64915fca759d98bca479a75a64900599680de25b..1cd9961000cab11df168d1b3f04d7b8f5ce6f43f 100755
 --- a/src/x11_platform.h
 +++ b/src/x11_platform.h
 @@ -954,6 +954,11 @@ void _glfwSetCursorX11(_GLFWwindow* window, _GLFWcursor* cursor);
@@ -1308,7 +1308,7 @@ index 64915fca75..1cd9961000 100644
  EGLNativeDisplayType _glfwGetEGLNativeDisplayX11(void);
  EGLNativeWindowType _glfwGetEGLNativeWindowX11(_GLFWwindow* window);
 diff --git a/src/x11_window.c b/src/x11_window.c
-index f46a7e6cee..dde6eb7814 100644
+index f46a7e6cee3d61d2cd7ea035a80624708a63e242..dde6eb7814b895be6d52e0f6e99c1acf8c5ea51a 100755
 --- a/src/x11_window.c
 +++ b/src/x11_window.c
 @@ -3110,6 +3110,23 @@ const char* _glfwGetClipboardStringX11(void)

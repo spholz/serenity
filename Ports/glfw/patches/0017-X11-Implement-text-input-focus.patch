@@ -1,4 +1,4 @@
-From 5863b8f546796da4c4f27dd9c7c7e2d06c0633f4 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Takuro Ashie <ashie@clear-code.com>
 Date: Sun, 21 Jun 2026 16:25:48 +0900
 Subject: [PATCH] X11: Implement text input focus
@@ -15,7 +15,7 @@ disabled.
  1 file changed, 16 insertions(+), 1 deletion(-)
 
 diff --git a/src/x11_window.c b/src/x11_window.c
-index 7d074fe338..4f4b3946c2 100644
+index 7d074fe3381f5eba3b978c61a4ea96325b4cd8fe..4f4b3946c268a8b60a4cd9a88af1d63758a27646 100755
 --- a/src/x11_window.c
 +++ b/src/x11_window.c
 @@ -1961,8 +1961,11 @@ static void processEvent(XEvent *event)

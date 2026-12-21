@@ -1,4 +1,4 @@
-From 9e6045b1fa63a605b7413b31d4f345730d545f35 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Daijiro Fukuda <fukuda@clear-code.com>
 Date: Tue, 6 Dec 2022 10:36:19 +0900
 Subject: [PATCH] tests: Add tests for IME features
@@ -12,7 +12,7 @@ Co-authored-by: Takuro Ashie <ashie@clear-code.com>
  create mode 100644 tests/input_text.c
 
 diff --git a/tests/CMakeLists.txt b/tests/CMakeLists.txt
-index f81cfeb940..f28a53b67b 100644
+index f81cfeb940f53a55e6207719008cd855ceec1ab0..f28a53b67be6d398830714eb37581fbeb83ee282 100755
 --- a/tests/CMakeLists.txt
 +++ b/tests/CMakeLists.txt
 @@ -32,6 +32,7 @@ add_executable(cursor cursor.c ${GLAD_GL})
@@ -51,7 +51,7 @@ index f81cfeb940..f28a53b67b 100644
      set_target_properties(joysticks PROPERTIES MACOSX_BUNDLE_BUNDLE_NAME "Joysticks")
      set_target_properties(tearing PROPERTIES MACOSX_BUNDLE_BUNDLE_NAME "Tearing")
 diff --git a/tests/events.c b/tests/events.c
-index ab3b99a7b8..0ea3a95731 100644
+index ab3b99a7b898c362ec48c4d50ae9c8295f37482b..0ea3a95731c2613281b0d3772259ae7365be3135 100755
 --- a/tests/events.c
 +++ b/tests/events.c
 @@ -464,6 +464,59 @@ static void char_callback(GLFWwindow* window, unsigned int codepoint)
@@ -125,7 +125,7 @@ index ab3b99a7b8..0ea3a95731 100644
          glfwMakeContextCurrent(slots[i].window);
 diff --git a/tests/input_text.c b/tests/input_text.c
 new file mode 100644
-index 0000000000..3cce02279a
+index 0000000000000000000000000000000000000000..3cce02279a5213372afe34ecd0fe3a32dec8bb26
 --- /dev/null
 +++ b/tests/input_text.c
 @@ -0,0 +1,781 @@

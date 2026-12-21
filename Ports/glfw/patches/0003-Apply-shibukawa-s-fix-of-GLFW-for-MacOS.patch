@@ -1,4 +1,4 @@
-From 542bee1306cc7662df2a964862a77d0a7ca90eb5 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Daijiro Fukuda <fukuda@clear-code.com>
 Date: Thu, 17 Mar 2022 16:44:14 +0900
 Subject: [PATCH] Apply shibukawa's fix of GLFW for MacOS
@@ -15,7 +15,7 @@ Co-authored-by: Takuro Ashie <ashie@clear-code.com>
  2 files changed, 108 insertions(+)
 
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 24f099fec5..26b45fd63f 100644
+index 24f099fec5b0e36150a880da0ba7fa7cf5d1c4f7..26b45fd63f9d6d7c76866e199d59ad094e4d3610 100755
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
 @@ -144,10 +144,12 @@ endif()
@@ -32,10 +32,10 @@ index 24f099fec5..26b45fd63f 100644
                                "-framework QuartzCore")
  endif()
 diff --git a/src/cocoa_window.m b/src/cocoa_window.m
-index e19dae5fef..aa228b4205 100644
+index e19dae5fefa722efa80aaa591051ec76784fcd48..aa228b4205875302b063f8f20f808ec0d4d76433 100755
 --- a/src/cocoa_window.m
 +++ b/src/cocoa_window.m
-@@ -321,6 +321,10 @@ - (void)windowDidChangeOcclusionState:(NSNotification* )notification
+@@ -321,6 +321,10 @@ static const NSRange kEmptyRange = { NSNotFound, 0 };
      }
  }
  
@@ -46,7 +46,7 @@ index e19dae5fef..aa228b4205 100644
  @end
  
  
-@@ -705,6 +709,57 @@ - (void)setMarkedText:(id)string
+@@ -705,6 +709,57 @@ static const NSRange kEmptyRange = { NSNotFound, 0 };
          markedText = [[NSMutableAttributedString alloc] initWithAttributedString:string];
      else
          markedText = [[NSMutableAttributedString alloc] initWithString:string];

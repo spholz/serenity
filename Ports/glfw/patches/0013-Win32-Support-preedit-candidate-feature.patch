@@ -1,4 +1,4 @@
-From ad485c296e38e0f5cdb4f0b05123669fc42c76ff Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Daijiro Fukuda <fukuda@clear-code.com>
 Date: Mon, 10 Apr 2023 11:05:26 +0900
 Subject: [PATCH] Win32: Support preedit candidate feature
@@ -20,10 +20,10 @@ the preedit candidates on the application side.
  11 files changed, 503 insertions(+), 46 deletions(-)
 
 diff --git a/README.md b/README.md
-index be6f665eaa..2241376b4b 100644
+index a1c6fcd47b0fe3de7d39d05ee5c310552772bfb7..5d60e269fd3b10757e03da8f466944e504c0708d 100755
 --- a/README.md
 +++ b/README.md
-@@ -182,10 +182,17 @@ information on what to include when reporting a bug.
+@@ -190,10 +190,17 @@ None.
     area (#2130)
   - Added `glfwResetPreeditText` function to reset preedit of input method
     (#2130)
@@ -42,7 +42,7 @@ index be6f665eaa..2241376b4b 100644
  
  ## Contact
 diff --git a/docs/input.md b/docs/input.md
-index 3e881e8498..a502ffa9f6 100644
+index 3e881e84988926ebf0ee8401b23288db3bc34683..a502ffa9f6eae2f8f0dbe8753420ab2881a1448a 100755
 --- a/docs/input.md
 +++ b/docs/input.md
 @@ -414,6 +414,80 @@ glfwResetPreeditText(window);
@@ -127,7 +127,7 @@ index 3e881e8498..a502ffa9f6 100644
  
  Mouse input comes in many forms, including mouse motion, button presses and
 diff --git a/docs/intro.md b/docs/intro.md
-index 18dbf56936..7d3a2193fa 100644
+index 18dbf569368da8fc65b9c161da7abe8004ae5861..7d3a2193fa8090746947e9c0de6972ae6c30a34f 100755
 --- a/docs/intro.md
 +++ b/docs/intro.md
 @@ -118,6 +118,16 @@ The ANGLE platform type is specified via the `EGL_ANGLE_platform_angle`
@@ -176,7 +176,7 @@ index 18dbf56936..7d3a2193fa 100644
  
  ### Runtime platform selection {#platform}
 diff --git a/include/GLFW/glfw3.h b/include/GLFW/glfw3.h
-index a41cb8cad8..cb75ad99cd 100644
+index 05a94ee1007e6c0f04c96ce2538ef267c65b6053..a1450e54afc8811186dc3370561371427c117133 100755
 --- a/include/GLFW/glfw3.h
 +++ b/include/GLFW/glfw3.h
 @@ -1309,6 +1309,11 @@ extern "C" {
@@ -309,7 +309,7 @@ index a41cb8cad8..cb75ad99cd 100644
   *
   *  This function sets the mouse button callback of the specified window, which
 diff --git a/src/init.c b/src/init.c
-index a2b6be59f8..892380e79e 100644
+index a2b6be59f89aa6dc856b86f608709303c8b59633..892380e79e65c5b92f3ce454cf8baf4434226f51 100755
 --- a/src/init.c
 +++ b/src/init.c
 @@ -52,6 +52,7 @@ static _GLFWinitconfig _glfwInitHints =
@@ -331,7 +331,7 @@ index a2b6be59f8..892380e79e 100644
              _glfwInitHints.ns.chdir = value;
              return;
 diff --git a/src/input.c b/src/input.c
-index 0fc980a181..4507f22e97 100644
+index 0fc980a1819429a8c3c3ee8d8dce72d5f7009831..4507f22e97a171e761455b53eb015810a8481c65 100755
 --- a/src/input.c
 +++ b/src/input.c
 @@ -355,6 +355,21 @@ void _glfwInputIMEStatus(_GLFWwindow* window)
@@ -395,7 +395,7 @@ index 0fc980a181..4507f22e97 100644
                                                        GLFWmousebuttonfun cbfun)
  {
 diff --git a/src/internal.h b/src/internal.h
-index 07302632d6..ca5c280b99 100644
+index 07302632d61e86b1784d8c24689d7820dde7f048..ca5c280b99702ecfdec7549b24f324ef2d74e489 100755
 --- a/src/internal.h
 +++ b/src/internal.h
 @@ -63,23 +63,24 @@
@@ -506,7 +506,7 @@ index 07302632d6..ca5c280b99 100644
  void _glfwInputMouseClick(_GLFWwindow* window, int button, int action, int mods);
  void _glfwInputCursorPos(_GLFWwindow* window, double xpos, double ypos);
 diff --git a/src/win32_init.c b/src/win32_init.c
-index 7f1861c61c..546905ad7a 100644
+index 7f1861c61ce731b54470ae49009af7f1c4dcccf9..546905ad7ab59b9513bd4e0c6dada61f7100c862 100755
 --- a/src/win32_init.c
 +++ b/src/win32_init.c
 @@ -166,6 +166,8 @@ static GLFWbool loadLibraries(void)
@@ -519,7 +519,7 @@ index 7f1861c61c..546905ad7a 100644
              _glfwPlatformGetModuleSymbol(_glfw.win32.imm32.instance, "ImmGetCompositionStringW");
          _glfw.win32.imm32.ImmGetContext_ = (PFN_ImmGetContext)
 diff --git a/src/win32_platform.h b/src/win32_platform.h
-index 2c806e405b..2faad17ef0 100644
+index 2c806e405b68dedc258f95aa91232670c9ca3893..2faad17ef0ec5dd4bf78853e06b7abb3262fc29f 100755
 --- a/src/win32_platform.h
 +++ b/src/win32_platform.h
 @@ -260,6 +260,7 @@ typedef LONG (WINAPI * PFN_RtlVerifyVersionInfo)(OSVERSIONINFOEXW*,ULONG,ULONGLO
@@ -547,7 +547,7 @@ index 2c806e405b..2faad17ef0 100644
          PFN_ImmGetContext               ImmGetContext_;
          PFN_ImmGetConversionStatus      ImmGetConversionStatus_;
 diff --git a/src/win32_window.c b/src/win32_window.c
-index c187baadc2..1104644ce6 100644
+index 8a51c98d7d61a72a2c35eeadcab551fbcb7904d9..7237c0f9a7e4d15d9300e4624651f4844bbd0a6f 100755
 --- a/src/win32_window.c
 +++ b/src/win32_window.c
 @@ -35,6 +35,7 @@
@@ -689,7 +689,7 @@ index c187baadc2..1104644ce6 100644
              break;
          }
  
-@@ -1041,15 +1159,34 @@ static LRESULT CALLBACK windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
+@@ -1042,15 +1160,34 @@ static LRESULT CALLBACK windowProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM l
          case WM_IME_ENDCOMPOSITION:
          {
              clearImmPreedit(window);
@@ -728,7 +728,7 @@ index c187baadc2..1104644ce6 100644
              break;
          }
 diff --git a/tests/input_text.c b/tests/input_text.c
-index 3cce02279a..b2030f8011 100644
+index 3cce02279a5213372afe34ecd0fe3a32dec8bb26..b2030f8011a7e85f67a48d122a4dacb9e95dd109 100644
 --- a/tests/input_text.c
 +++ b/tests/input_text.c
 @@ -119,11 +119,16 @@ static int currentIMEStatus = GLFW_FALSE;

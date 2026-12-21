@@ -1,4 +1,4 @@
-From ff5010b755e7aabfdf9484b52c1be62aa328ebb5 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Takuro Ashie <ashie@clear-code.com>
 Date: Mon, 19 Feb 2024 09:37:37 +0900
 Subject: [PATCH] Wayland: Support text_input_unstable_v3 and
@@ -28,7 +28,7 @@ text_input_unstable_v3 so that we also implement it.
 
 diff --git a/deps/wayland/text-input-unstable-v1.xml b/deps/wayland/text-input-unstable-v1.xml
 new file mode 100644
-index 0000000000..6ee266522a
+index 0000000000000000000000000000000000000000..6ee266522a5cd60219a25672451743c8b7c430cc
 --- /dev/null
 +++ b/deps/wayland/text-input-unstable-v1.xml
 @@ -0,0 +1,385 @@
@@ -419,7 +419,7 @@ index 0000000000..6ee266522a
 +</protocol>
 diff --git a/deps/wayland/text-input-unstable-v3.xml b/deps/wayland/text-input-unstable-v3.xml
 new file mode 100644
-index 0000000000..1fae54d7ba
+index 0000000000000000000000000000000000000000..1fae54d7ba7617a2e218835ec56f4813161df3af
 --- /dev/null
 +++ b/deps/wayland/text-input-unstable-v3.xml
 @@ -0,0 +1,457 @@
@@ -881,7 +881,7 @@ index 0000000000..1fae54d7ba
 +  </interface>
 +</protocol>
 diff --git a/include/GLFW/glfw3.h b/include/GLFW/glfw3.h
-index 5d309c826a..919ba5fce8 100644
+index be9821370172598f411582329f5a23ae99df4ab9..fc142cabc748029a282f2eccdf26bf953f4a2ce3 100755
 --- a/include/GLFW/glfw3.h
 +++ b/include/GLFW/glfw3.h
 @@ -5269,6 +5269,8 @@ GLFWAPI void glfwSetPreeditCursorRectangle(GLFWwindow* window, int x, int y, int
@@ -903,7 +903,7 @@ index 5d309c826a..919ba5fce8 100644
   *  @par Thread Safety
   *  This function may only be called from the main thread.
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 24f099fec5..bcd3871d6d 100644
+index 24f099fec5b0e36150a880da0ba7fa7cf5d1c4f7..bcd3871d6d36672c4719df1d02d69befd0fc5505 100755
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
 @@ -105,6 +105,8 @@ if (GLFW_BUILD_WAYLAND)
@@ -916,7 +916,7 @@ index 24f099fec5..bcd3871d6d 100644
  
  if (WIN32 AND GLFW_BUILD_SHARED_LIBRARY)
 diff --git a/src/wl_init.c b/src/wl_init.c
-index f3e8c5a6c2..3c00b9df38 100644
+index ac22c11a2560213799b2bed941da4ba4d505069d..ee857b6fd4d8b4eb42452a830717bc2aeec6fbe7 100755
 --- a/src/wl_init.c
 +++ b/src/wl_init.c
 @@ -49,6 +49,8 @@
@@ -964,7 +964,7 @@ index f3e8c5a6c2..3c00b9df38 100644
  }
  
  static void registryHandleGlobalRemove(void* userData,
-@@ -989,6 +1013,10 @@ void _glfwTerminateWayland(void)
+@@ -992,6 +1016,10 @@ void _glfwTerminateWayland(void)
          xdg_activation_v1_destroy(_glfw.wl.activationManager);
      if (_glfw.wl.fractionalScaleManager)
          wp_fractional_scale_manager_v1_destroy(_glfw.wl.fractionalScaleManager);
@@ -976,10 +976,10 @@ index f3e8c5a6c2..3c00b9df38 100644
          wl_registry_destroy(_glfw.wl.registry);
      if (_glfw.wl.display)
 diff --git a/src/wl_platform.h b/src/wl_platform.h
-index de6c8d484f..dc4bc5deae 100644
+index d6ac368161354f1d5305d0443becb9c8ad6a3b13..a7da6aad7470c2ae27aadcd703caf716ce338a76 100755
 --- a/src/wl_platform.h
 +++ b/src/wl_platform.h
-@@ -434,6 +434,13 @@ typedef struct _GLFWwindowWayland
+@@ -435,6 +435,13 @@ typedef struct _GLFWwindowWayland
          uint32_t                    buttonPressSerial;
          const char*                 cursorName;
      } fallback;
@@ -993,7 +993,7 @@ index de6c8d484f..dc4bc5deae 100644
  } _GLFWwindowWayland;
  
  // Wayland-specific global data
-@@ -458,6 +465,8 @@ typedef struct _GLFWlibraryWayland
+@@ -459,6 +466,8 @@ typedef struct _GLFWlibraryWayland
      struct zwp_idle_inhibit_manager_v1*     idleInhibitManager;
      struct xdg_activation_v1*               activationManager;
      struct wp_fractional_scale_manager_v1*  fractionalScaleManager;
@@ -1003,10 +1003,10 @@ index de6c8d484f..dc4bc5deae 100644
      _GLFWofferWayland*          offers;
      unsigned int                offerCount;
 diff --git a/src/wl_window.c b/src/wl_window.c
-index 88244020be..d3591d224e 100644
+index 27fff1ba6932f792f93f7421236ea7097130c6dd..af167a1bbadb2a483a299a438e53d5c3aee645e4 100755
 --- a/src/wl_window.c
 +++ b/src/wl_window.c
-@@ -51,6 +51,8 @@
+@@ -53,6 +53,8 @@
  #include "xdg-activation-v1-client-protocol.h"
  #include "idle-inhibit-unstable-v1-client-protocol.h"
  #include "fractional-scale-v1-client-protocol.h"
@@ -1015,7 +1015,7 @@ index 88244020be..d3591d224e 100644
  
  #define GLFW_BORDER_SIZE    4
  #define GLFW_CAPTION_HEIGHT 24
-@@ -716,6 +718,22 @@ const struct wp_fractional_scale_v1_listener fractionalScaleListener =
+@@ -719,6 +721,22 @@ const struct wp_fractional_scale_v1_listener fractionalScaleListener =
      fractionalScaleHandlePreferredScale,
  };
  
@@ -1038,7 +1038,7 @@ index 88244020be..d3591d224e 100644
  static void xdgToplevelHandleConfigure(void* userData,
                                         struct xdg_toplevel* toplevel,
                                         int32_t width,
-@@ -743,6 +761,7 @@ static void xdgToplevelHandleConfigure(void* userData,
+@@ -746,6 +764,7 @@ static void xdgToplevelHandleConfigure(void* userData,
                  break;
              case XDG_TOPLEVEL_STATE_ACTIVATED:
                  window->wl.pending.activated = GLFW_TRUE;
@@ -1046,7 +1046,7 @@ index 88244020be..d3591d224e 100644
                  break;
          }
      }
-@@ -1679,15 +1698,21 @@ static void pointerHandleButton(void* userData,
+@@ -1690,15 +1709,21 @@ static void pointerHandleButton(void* userData,
                                  uint32_t buttonID,
                                  uint32_t state)
  {
@@ -1069,7 +1069,7 @@ index 88244020be..d3591d224e 100644
      if (window->wl.fallback.decorations)
      {
          if (action == GLFW_PRESS)
-@@ -2365,6 +2390,380 @@ GLFWbool _glfwWaitForEGLFrameWayland(_GLFWwindow* window)
+@@ -2376,6 +2401,380 @@ GLFWbool _glfwWaitForEGLFrameWayland(_GLFWwindow* window)
      return window->wl.visible;
  }
  
@@ -1450,7 +1450,7 @@ index 88244020be..d3591d224e 100644
  //////////////////////////////////////////////////////////////////////////
  //////                       GLFW platform API                      //////
  //////////////////////////////////////////////////////////////////////////
-@@ -2439,6 +2838,21 @@ GLFWbool _glfwCreateWindowWayland(_GLFWwindow* window,
+@@ -2450,6 +2849,21 @@ GLFWbool _glfwCreateWindowWayland(_GLFWwindow* window,
              return GLFW_FALSE;
      }
  
@@ -1472,7 +1472,7 @@ index 88244020be..d3591d224e 100644
      return GLFW_TRUE;
  }
  
-@@ -2464,6 +2878,15 @@ void _glfwDestroyWindowWayland(_GLFWwindow* window)
+@@ -2475,6 +2889,15 @@ void _glfwDestroyWindowWayland(_GLFWwindow* window)
      if (window->wl.activationToken)
          xdg_activation_token_v1_destroy(window->wl.activationToken);
  
@@ -1488,7 +1488,7 @@ index 88244020be..d3591d224e 100644
      if (window->wl.idleInhibitor)
          zwp_idle_inhibitor_v1_destroy(window->wl.idleInhibitor);
  
-@@ -3490,6 +3913,19 @@ const char* _glfwGetClipboardStringWayland(void)
+@@ -3501,6 +3924,19 @@ const char* _glfwGetClipboardStringWayland(void)
  
  void _glfwUpdatePreeditCursorRectangleWayland(_GLFWwindow* window)
  {

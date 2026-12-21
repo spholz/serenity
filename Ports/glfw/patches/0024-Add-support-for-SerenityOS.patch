@@ -1,4 +1,4 @@
-From ba034a8b1595f53428b2e77b63bf524a874386fa Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Undefine <undefine@undefine.pl>
 Date: Sat, 19 Dec 2026 20:37:41 +0100
 Subject: [PATCH] Add support for SerenityOS
@@ -16,7 +16,7 @@ Subject: [PATCH] Add support for SerenityOS
  create mode 100644 src/serenity_platform.h
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index cbc12be8..e0a4f92e 100644
+index cbc12be8a8b59a9c2f32591aacd36b35efa7d7fd..e0a4f92e1ab2c38f490c98bd26bda48fdcc70fbd 100755
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -26,8 +26,9 @@ endif()
@@ -48,7 +48,7 @@ index cbc12be8..e0a4f92e 100644
  endif()
 -
 diff --git a/include/GLFW/glfw3.h b/include/GLFW/glfw3.h
-index abc1c8cf..d494f9a6 100644
+index abc1c8cf02908b5d531c683da42e0603fd365572..d494f9a6303ec75371480cfbc6b980e0fa584f19 100755
 --- a/include/GLFW/glfw3.h
 +++ b/include/GLFW/glfw3.h
 @@ -1353,6 +1353,7 @@ extern "C" {
@@ -65,7 +65,7 @@ index abc1c8cf..d494f9a6 100644
  #endif /* _glfw3_h_ */
 -
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index bcd3871d..a0dea27f 100644
+index bcd3871d6d36672c4719df1d02d69befd0fc5505..a0dea27f715fd8783e23479735f02371a67f376f 100755
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
 @@ -57,6 +57,18 @@ if (GLFW_BUILD_WAYLAND)
@@ -102,7 +102,7 @@ index bcd3871d..a0dea27f 100644
  endif()
 -
 diff --git a/src/platform.c b/src/platform.c
-index 95b8d0b5..73724a40 100644
+index 95b8d0b58956fd04154ea196fc26b3575551b678..73724a405e503badcb9395cb76798db4cd5d887d 100755
 --- a/src/platform.c
 +++ b/src/platform.c
 @@ -56,6 +56,9 @@ static const struct
@@ -147,7 +147,7 @@ index 95b8d0b5..73724a40 100644
  }
 -
 diff --git a/src/platform.h b/src/platform.h
-index 398f463f..50836742 100644
+index 398f463f5addc661008d68131c4292116bf60eeb..50836742172183e618888127525ec4e254b1c06e 100755
 --- a/src/platform.h
 +++ b/src/platform.h
 @@ -90,6 +90,14 @@
@@ -196,7 +196,7 @@ index 398f463f..50836742 100644
 -
 diff --git a/src/serenity_platform.cpp b/src/serenity_platform.cpp
 new file mode 100644
-index 00000000..c3ad3ea3
+index 0000000000000000000000000000000000000000..c3ad3ea31c97dea592a7043e65dbf3d4e893a65e
 --- /dev/null
 +++ b/src/serenity_platform.cpp
 @@ -0,0 +1,960 @@
@@ -1162,7 +1162,7 @@ index 00000000..c3ad3ea3
 +}
 diff --git a/src/serenity_platform.h b/src/serenity_platform.h
 new file mode 100644
-index 00000000..b76343a5
+index 0000000000000000000000000000000000000000..b76343a57af850209502133b8f7a7029adea2d47
 --- /dev/null
 +++ b/src/serenity_platform.h
 @@ -0,0 +1,37 @@
@@ -1203,6 +1203,3 @@ index 00000000..b76343a5
 +#define GLFW_SERENITY_MONITOR_STATE size_t serenity_index;
 +
 +GLFWbool _glfwConnectSerenity(int platformID, _GLFWplatform* platform);
--- 
-2.53.0
-
